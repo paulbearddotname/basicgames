@@ -9,3 +9,6 @@
 
 # Screenshots
 *.gif binary
+
+# Link preview picture
+*.png binary

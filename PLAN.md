@@ -45,6 +45,8 @@ Put the emulator in its own folder, so that the games stay in the root:
 | `emulator/screen.css` | The screen and the controls next to it |
 | `emulator/keypad.css` | The keypad |
 | `emulator/favicon.svg` | The favicon |
+| `emulator/og-image.svg` | The picture for link previews: the calculator showing the Snake V3 title screen, traced from its GIF |
+| `emulator/og-image.png` | `og-image.svg` as a PNG, which link previews need. Write it again after changing the SVG, with `inkscape og-image.svg --export-filename=og-image.png` |
 | `emulator/js/main.js` | Wires the page together |
 | `emulator/js/types.js` | Shared types, as JSDoc `@typedef`s, with no code. Read by `tsc`, not loaded by the page |
 | `emulator/js/games.js` | The games in this repository, embedded, written by `make-games` |
