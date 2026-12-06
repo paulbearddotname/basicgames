@@ -1,0 +1,11 @@
+# Check out every text file with LF line endings, which bash needs
+* text=auto eol=lf
+
+# Calculator program listings, which keep their CRLF line endings
+*.cat binary
+
+# Calculator programs
+*.cas binary
+
+# Screenshots
+*.gif binary
