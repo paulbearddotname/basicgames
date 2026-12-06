@@ -9,11 +9,11 @@ https://paulbeard.name
 ## Requirements
 
 - A Casio fx-9750G PLUS calculator
-- A link cable, and link software that can send `.cat` or `.cas` files to the calculator
+- A link cable, and CASIO Program-Link (FA-123)
 
 ## Install
 
-Send a game's `.cat` or `.cas` file to the calculator with the link software.
+Send a game's `.cat` or `.cas` file to the calculator with CASIO Program-Link (FA-123).
 The game then appears in the calculator's program list, under the name shown below.
 
 ## Files
