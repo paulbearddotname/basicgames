@@ -79,9 +79,9 @@ fi
 
         head -n 1)
 
-        if [[ ! "${NAME?}" =~ ^[A-Za-z0-9\ ._-]+$ ]]
+        if [[ ! "${NAME?}" ]]
         then
-            echo "${FILE:?} has no File Name, or one with characters other than letters, digits, spaces, dots, dashes and underscores" >&2
+            echo "${FILE:?} has no File Name" >&2
             exit 1
         fi
 
@@ -95,7 +95,13 @@ fi
 
         tr -d '\n')
 
-        echo "    { name: \"${NAME:?}\", file: \"${FILE:?}\", picture: \"${PICTURE:?}\", cat: \"${CAT_BASE64:?}\" },"
+        # jq quotes the values, so that any name is a valid string
+        jq -n -r \
+            --arg NAME "${NAME:?}" \
+            --arg FILE "${FILE:?}" \
+            --arg PICTURE "${PICTURE:?}" \
+            --arg CAT "${CAT_BASE64:?}" \
+            '"    " + ({ name: $NAME, file: $FILE, picture: $PICTURE, cat: $CAT } | tojson) + ","'
     done
 
     echo ']);'

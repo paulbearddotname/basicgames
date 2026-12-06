@@ -23,7 +23,7 @@ Open `emulator/index.html` in a browser: it runs as a file, with no web server a
 Pick a game, or load any `.cat` file, and the Code button shows the program the emulator read.
 To link to a game, add its file name after a `#`, such as `emulator/index.html#mines7`.
 
-After adding or changing a game's `.cat` file, run `emulator/make-games` to update the copy the emulator's buttons load.
+After adding or changing a game's `.cat` file, run `emulator/make-games` to update the copy the emulator's buttons load. It needs jq.
 
 ## Files
 

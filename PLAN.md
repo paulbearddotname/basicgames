@@ -303,13 +303,13 @@ The page works on an iPhone, from the narrowest current one, 375 CSS pixels wide
 
 /** @type {readonly Game[]} */
 const Games = Object.freeze([
-    { name: "Mines V1", file: "mines1.cat", picture: "../mines1.gif", cat: "JUhlYWRlciBSZWNvcmQN..." },
+    {"name":"Mines V1","file":"mines1.cat","picture":"../mines1.gif","cat":"JUhlYWRlciBSZWNvcmQN..."},
     ...
 ]);
 ```
 
 - `cat` is the file's bytes in Base64, so that the CRLF line endings and the backslashes survive exactly, and the loader reads them as it reads a picked file.
-- `make-games` is a bash script in `emulator/`, following the Bash Style Guide. Run it after adding or changing a game, and commit `games.js` with the game. It is not a build step: the page runs from the committed `games.js`, with nothing to run first.
+- `make-games` is a bash script in `emulator/`, following the Bash Style Guide. It builds each game's entry with jq, which quotes the values, so that a name with any characters makes a valid string. Run it after adding or changing a game, and commit `games.js` with the game. It is not a build step: the page runs from the committed `games.js`, with nothing to run first.
 - A test checks that `games.js` matches the `.cat` files, so that a game changed without running `make-games` fails the tests.
 - The screenshots load as `<img src="../mines7.gif">`, which works from a file.
 - A button loads the game's embedded file and runs it, as if it had been picked with the file input.
