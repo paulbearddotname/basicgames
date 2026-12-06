@@ -20,7 +20,8 @@ The game then appears in the calculator's program list, under the name shown bel
 
 The `emulator` folder holds an emulator that plays the games in a browser, with an on-screen keypad and keyboard support.
 Open `emulator/index.html` in a browser: it runs as a file, with no web server and nothing to install.
-Pick a game, or open any `.cat` file, and the code section shows the program the emulator read.
+Pick a game, or load any `.cat` file, and the Code button shows the program the emulator read.
+To link to a game, add its file name after a `#`, such as `emulator/index.html#mines7`.
 
 After adding or changing a game's `.cat` file, run `emulator/make-games` to update the copy the emulator's buttons load.
 

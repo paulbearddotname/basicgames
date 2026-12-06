@@ -14,7 +14,7 @@ As of 2026-12-06:
 - Milestone 6 is not done: the rest of the token table.
 - The screen class is named `Display`, not `Screen`, because browsers already have a `Screen`. `CalcError` lives in its own script, `errors.js`.
 - The fonts are traced from the GIFs where they show a character: 46 characters of the 5 by 7 font, and 38 of the small font, whose characters have their own widths. The text screens of Mines V1, Mines V7 and Snake match their GIFs pixel for pixel, and a test checks it. Mines 10 matches too, apart from the borders and commas its GIF's older version of the program didn't draw.
-- The code section highlights the code in Vim's default colours, darkened to keep a contrast of 7:1.
+- The page is laid out as an emulator program that fills the window, with the code and the keyboard help in full-page dialogs.
 
 ## Goals
 
@@ -50,7 +50,7 @@ Put the emulator in its own folder, so that the games stay in the root:
 | `emulator/js/games.js` | The games in this repository, embedded, written by `make-games` |
 | `emulator/js/tokens.js` | The token table: `.cat` names and display text |
 | `emulator/js/cat.js` | Reads `.cat` files |
-| `emulator/js/listing.js` | Turns tokens back into readable code, for the code section |
+| `emulator/js/listing.js` | Turns tokens back into readable, highlighted code, for the code dialog |
 | `emulator/js/parser.js` | Compiles tokens into a flat list of instructions |
 | `emulator/js/interpreter.js` | Runs the instructions |
 | `emulator/js/screen.js` | The text and graphics screens, drawn on a `<canvas>` |
@@ -259,32 +259,41 @@ Fill in the rest of the keypad from the calculator's key code chart, and check e
 
 - Listen on `keydown` and `keyup`, ignoring repeats, and call `preventDefault()` for mapped keys only, so that browser shortcuts still work.
 - Let go of every key when the window loses focus, so that no key sticks.
-- Show the computer key on each button's tooltip, and list the map in a `<details>` below the keypad.
+- Show the computer key on each button's tooltip, and list the map in a full-page Keyboard dialog.
 
 ## Page
 
-- A `<header>` with the title, and a `<main>` with these sections, in this order:
-  - **Programs:** a button for each game in this repository, a file input for `.cat` files, and a note that a file can also be dropped anywhere on the page.
-  - **Calculator:** the screen, with the keypad straight below it, and beside them the Run, Stop and speed controls, an error line for load and runtime errors, and the keyboard map.
-  - **Code:** the program's code, in a `<details>` element.
+The page is laid out as an emulator program, not a document: it fills the window, and never scrolls.
+
+- A `<header>` with:
+  - the title, "Program emulator for Casio fx-9750G PLUS calculators", which is also the page's `<title>`;
+  - a toolbar with Run, Stop, the speed, and buttons that open the Code and Keyboard dialogs;
+  - the programs: a tile for each game in this repository, and a last tile, in the same style, that loads another program from a `.cat` file. A `.cat` file can also be dropped anywhere on the page.
+- A `<main>` with the calculator, sized to fit the space left: the screen, with the keypad straight below it.
+- No status bar. When a program ends, the screen shows Done, as on the calculator. When a program stops on an error, or a file can't be loaded, a banner over the bottom of the screen says why, with a button that shows the error's line in the code. The banner goes when a program runs or loads.
+- The code and the keyboard help are full-page `<dialog>` elements, opened with `showModal()` and closed with a Close button or Esc. While one is open, the computer's keys don't press calculator keys.
 - The screen and the keypad are one column of the same width, as on the calculator. The F1 to F6 keys span exactly the width of the screen's pixels, so that each key sits under the sixth of the screen's bottom row that names it, as programs and menus expect.
+- The calculator's sizes are all in `cqi`, hundredths of its width, so that its height is always 1.5 times its width. Its width is the smallest of the space's width, the space's height divided by 1.5, and 28rem.
+- This differs from the HTML and CSS Style Guide, which lays a page out as a column of text at most 46rem wide.
 
 ### Phones
 
 The page works on an iPhone, from the narrowest current one, 375 CSS pixels wide, up.
 
-- Set the viewport tag, as the HTML and CSS Style Guide asks, and lay the page out in one column below about 48rem: programs, then the calculator, then the controls, then the code.
-- The calculator column is as wide as the window allows, up to its desktop width, and the screen scales with it. The canvas keeps its 2:1 shape and `image-rendering: pixelated`, so the F keys stay lined up at any width.
-- Keys are at least 44 by 44 CSS pixels, Apple's smallest comfortable touch target, apart from the arrow keys, which stay in their cluster.
+- Set the viewport tag, as the HTML and CSS Style Guide asks.
+- Below 40rem wide or 44rem high, the program tiles show their names only, and wrap onto a second row, to leave room for the calculator.
+- On a short, wide screen, such as a phone on its side, the header becomes a side panel, so that the calculator gets the window's full height.
+- The keys scale with the calculator, so on a phone they are smaller than Apple's 44-pixel touch target, so that the whole calculator fits without scrolling.
 - Stop the page from zooming or scrolling when a key is tapped fast: `touch-action: manipulation` on the keypad, and `user-select: none` on the keys.
 - Use `env(safe-area-inset-*)` padding, so that nothing sits under the notch or the home indicator.
-- The code section scrolls sideways in its own box, so that long lines don't widen the page.
 - Test on Safari for iOS, in portrait and landscape.
 - A link to the emulator from the README, in a new section, saying to open `emulator/index.html` in a browser.
 
 ### Game buttons
 
-- One `<button>` per game, labelled with its program name, such as `Mines V7`, with the game's screenshot, `mines7.gif`, beside the name.
+- One `<button>` per game, labelled with its program name, such as `Mines V7`, with the game's screenshot, `mines7.gif`, above the name.
+- The URL's # names the program, such as `#mines7`, from the game's file name, so that a link opens a game. When the page opens, it loads the game the # names, ignoring case, or Snake V3 if it names none.
+- Picking a game puts its name in the #, replacing the history entry rather than adding one. Typing a new # loads that game, and a # that names no game is put back. A file loaded from the computer clears the #, since a link can't load it.
 - A page opened as a file can't fetch the `.cat` files, so the games' files are embedded in `js/games.js`, which `make-games` writes from the `.cat` files in the root:
 
 ```js
@@ -306,18 +315,18 @@ const Games = Object.freeze([
 - A button loads the game's embedded file and runs it, as if it had been picked with the file input.
 - Mark the button of the game that is loaded with `aria-pressed="true"`.
 
-### Code section
+### Code dialog
 
-- A `<details>` element with the summary `Code`, closed at first, holding the program's code in a `<pre><code>` block.
+- A full-page `<dialog>`, opened by the toolbar's Code button, holding the program's code in a `<pre><code>` block.
 - Show the code as the calculator shows it, turned back from the tokens by `listing.js`: `→` for the assignment arrow, `⇒` for the jump arrow, `≠`, `≥`, `≤`, `θ` and `◢` as characters, and `Ran#` and `Locate` without backslashes. Write these characters into the page with `textContent`, not as HTML.
+- Highlight keywords, strings, numbers, variables and operators in Vim's default colours, darkened to keep a contrast of 7:1.
 - Number the lines, and show the program's name and its size, from the header's `Capacity` line, above the code.
 - Show it for every program loaded, from a file or a button, so that it shows exactly what the emulator read. That makes it the first place to look when a file loads wrongly.
-- Highlight the line the program is running when it stops on an error or is stopped, and scroll to it, if the section is open.
-- Keep the section open or closed as the user left it, when another program is loaded.
+- Mark the line the program was running when it stops on an error or is stopped, and scroll to it when the dialog opens.
 
 ## Milestones
 
-1. **Loading.** The script loading order and `jsconfig.json`, checked by opening the page as a file and by `tsc`, `make-games` and `games.js`, the token table for the four games, the `.cat` loader, `listing.js`, and a page with the game buttons, the file input and the code section. Each game's code shows on the page.
+1. **Loading.** The script loading order and `jsconfig.json`, checked by opening the page as a file and by `tsc`, `make-games` and `games.js`, the token table for the four games, the `.cat` loader, `listing.js`, and a page with the game buttons, the file input and the code dialog. Each game's code shows on the page.
 2. **Text programs.** The parser and interpreter for the statements in `mines1`, `mines7` and `snake3`, the text screen, and the keyboard. Snake and Mines V7 are playable.
 3. **Keypad.** The on-screen keypad, aligned under the screen, held keys, and the layout for phones, checked on an iPhone.
 4. **Graphics.** `Cls`, `ViewWindow`, `Text`, `StoPict`, `RclPict` and the small font. Mines 10 is playable.

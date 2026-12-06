@@ -20,12 +20,12 @@ const Keypad = (() => {
 
     /** The keys, in the order they're laid out. @type {readonly Key[]} */
     const KEYS = Object.freeze([
-        { code: 79, label: "F1", kind: "f" },
-        { code: 69, label: "F2", kind: "f" },
-        { code: 59, label: "F3", kind: "f" },
-        { code: 49, label: "F4", kind: "f" },
-        { code: 39, label: "F5", kind: "f" },
-        { code: 29, label: "F6", kind: "f" },
+        { code: 79, label: "F1", shift: "Trace", kind: "f" },
+        { code: 69, label: "F2", shift: "Zoom", kind: "f" },
+        { code: 59, label: "F3", shift: "V-Window", kind: "f" },
+        { code: 49, label: "F4", shift: "Sketch", kind: "f" },
+        { code: 39, label: "F5", shift: "G-Solv", kind: "f" },
+        { code: 29, label: "F6", shift: "G↔T", kind: "f" },
 
         { code: 78, label: "SHIFT", kind: "shift-key" },
         { code: 68, label: "OPTN" },
@@ -34,22 +34,22 @@ const Keypad = (() => {
         { code: 38, label: "◀\ufe0e", name: "Left", kind: "left" },
         { code: 28, label: "▲\ufe0e", name: "Up", kind: "up" },
         { code: 27, label: "▶\ufe0e", name: "Right", kind: "right" },
-        { code: 77, label: "ALPHA", kind: "alpha-key" },
-        { code: 67, label: "x²", name: "x squared", shift: "√" },
-        { code: 57, label: "^", shift: "x√" },
+        { code: 77, label: "ALPHA", shift: "A-LOCK", kind: "alpha-key" },
+        { code: 67, label: "x²", name: "x squared", shift: "√", alpha: "r" },
+        { code: 57, label: "^", shift: "x√", alpha: "θ" },
         { code: 47, label: "EXIT", shift: "QUIT" },
         { code: 37, label: "▼\ufe0e", name: "Down", kind: "down" },
 
         { code: 76, label: "X,θ,T", alpha: "A" },
-        { code: 66, label: "log", alpha: "B" },
-        { code: 56, label: "ln", alpha: "C" },
-        { code: 46, label: "sin", alpha: "D" },
-        { code: 36, label: "cos", alpha: "E" },
-        { code: 26, label: "tan", alpha: "F" },
-        { code: 75, label: "a b/c", alpha: "G" },
+        { code: 66, label: "log", shift: "10ˣ", alpha: "B" },
+        { code: 56, label: "ln", shift: "eˣ", alpha: "C" },
+        { code: 46, label: "sin", shift: "sin⁻¹", alpha: "D" },
+        { code: 36, label: "cos", shift: "cos⁻¹", alpha: "E" },
+        { code: 26, label: "tan", shift: "tan⁻¹", alpha: "F" },
+        { code: 75, label: "a b/c", shift: "d/c", alpha: "G" },
         { code: 65, label: "F↔D", alpha: "H" },
-        { code: 55, label: "(", alpha: "I" },
-        { code: 45, label: ")", alpha: "J" },
+        { code: 55, label: "(", shift: "∛", alpha: "I" },
+        { code: 45, label: ")", shift: "x⁻¹", alpha: "J" },
         { code: 35, label: ",", alpha: "K" },
         { code: 25, label: "→", name: "Store", alpha: "L" },
 
@@ -61,18 +61,18 @@ const Keypad = (() => {
         { code: 73, label: "4", alpha: "P", kind: "n" },
         { code: 63, label: "5", alpha: "Q", kind: "n" },
         { code: 53, label: "6", alpha: "R", kind: "n" },
-        { code: 43, label: "×", name: "Multiply", alpha: "S", kind: "n" },
-        { code: 33, label: "÷", name: "Divide", alpha: "T", kind: "n" },
+        { code: 43, label: "×", name: "Multiply", shift: "{", alpha: "S", kind: "n" },
+        { code: 33, label: "÷", name: "Divide", shift: "}", alpha: "T", kind: "n" },
         { code: 72, label: "1", alpha: "U", kind: "n" },
         { code: 62, label: "2", alpha: "V", kind: "n" },
         { code: 52, label: "3", alpha: "W", kind: "n" },
-        { code: 42, label: "+", alpha: "X", kind: "n" },
-        { code: 32, label: "−", name: "Minus", alpha: "Y", kind: "n" },
+        { code: 42, label: "+", shift: "[", alpha: "X", kind: "n" },
+        { code: 32, label: "−", name: "Minus", shift: "]", alpha: "Y", kind: "n" },
         { code: 71, label: "0", alpha: "Z", kind: "n" },
-        { code: 61, label: ".", name: "Point", alpha: "SPACE", kind: "n" },
+        { code: 61, label: ".", name: "Point", shift: "=", alpha: "SPACE", kind: "n" },
         { code: 51, label: "EXP", shift: "π", kind: "n" },
         { code: 41, label: "(−)", name: "Negative", shift: "Ans", kind: "n" },
-        { code: 31, label: "EXE", kind: "n exe" },
+        { code: 31, label: "EXE", shift: "↵", kind: "n exe" },
     ]);
 
     /** The code of AC/ON, which stops the program. */
@@ -168,13 +168,19 @@ const Keypad = (() => {
             if (key.kind) {
                 item.className = key.kind;
             }
-            if (key.shift || key.alpha) {
-                const above = document.createElement("span");
-                above.className = key.shift ? "shift" : "alpha";
-                above.textContent = key.shift ?? key.alpha ?? "";
-                above.setAttribute("aria-hidden", "true");
-                button.append(above);
+            // What the key does with SHIFT, in orange, and with ALPHA, in red, as printed above it on the calculator
+            const above = document.createElement("span");
+            above.className = "above";
+            above.setAttribute("aria-hidden", "true");
+            for (const [kind, text] of /** @type {const} */ ([["shift", key.shift], ["alpha", key.alpha]])) {
+                if (text) {
+                    const label = document.createElement("span");
+                    label.className = kind;
+                    label.textContent = text;
+                    above.append(label);
+                }
             }
+            button.append(above);
             button.append(key.label);
             if (key.name) {
                 button.setAttribute("aria-label", key.name);
@@ -232,7 +238,8 @@ const Keypad = (() => {
 
         window.addEventListener("keydown", (event) => {
             const pressed = code(event);
-            if (pressed === undefined || typing(event.target) || event.metaKey || event.ctrlKey) {
+            if (pressed === undefined || typing(event.target) || event.metaKey || event.ctrlKey
+                || document.querySelector("dialog[open]")) {
                 return;
             }
             event.preventDefault();

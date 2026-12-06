@@ -11,7 +11,7 @@
      */
     const BASE_SPEED = 50;
 
-    /** The game loaded when the page opens. */
+    /** The game loaded when the page opens, unless the URL's # names another. */
     const DEFAULT_GAME = "snake3.cat";
 
     /** The most time one frame catches up on, in seconds. */
@@ -39,9 +39,14 @@
     const runButton = element("run", HTMLButtonElement);
     const stopButton = element("stop", HTMLButtonElement);
     const speedSelect = element("speed", HTMLSelectElement);
-    const statusOutput = element("status", HTMLOutputElement);
-    const errorLine = element("error", HTMLParagraphElement);
-    const codeDetails = element("code", HTMLDetailsElement);
+    const errorBar = element("error", HTMLParagraphElement);
+    const errorMessage = element("error-message", HTMLSpanElement);
+    const errorLineButton = element("error-line", HTMLButtonElement);
+    const loadItem = element("load", HTMLLIElement);
+    const codeDialog = element("code-dialog", HTMLDialogElement);
+    const keyboardDialog = element("keyboard-dialog", HTMLDialogElement);
+    const showCodeButton = element("show-code", HTMLButtonElement);
+    const showKeyboardButton = element("show-keyboard", HTMLButtonElement);
     const codeInfo = element("code-info", HTMLParagraphElement);
     const listing = element("listing", HTMLElement);
 
@@ -65,6 +70,8 @@
     /** @type {Interpreter["status"] | null} */
     let shownStatus = null;
     let lastFrame = 0;
+    /** The URL's # for the loaded program, or "" for a file from the computer. */
+    let currentHash = "";
 
     /**
      * The screen's colours, from the stylesheet's custom properties.
@@ -86,12 +93,15 @@
     });
 
     /**
-     * Shows an error below the screen, or hides the line.
+     * Shows an error in a banner over the screen, or hides it.
      * @param {string} message
+     * @param {number} [line] The program line it's on, to offer to show it
      */
-    const showError = (message) => {
-        errorLine.textContent = message;
-        errorLine.hidden = message === "";
+    const showError = (message, line = 0) => {
+        errorMessage.textContent = message;
+        errorBar.hidden = message === "";
+        errorLineButton.hidden = line === 0;
+        errorLineButton.textContent = `Show line ${line}`;
     };
 
     /**
@@ -128,9 +138,19 @@
             }
         });
         listing.replaceChildren(...parts);
+        if (codeDialog.open) {
+            listing.querySelector("mark")?.scrollIntoView({ block: "center" });
+        }
+    };
+
+    /** Opens the code, at the marked line if there is one. */
+    const openCode = () => {
+        codeDialog.showModal();
         const mark = listing.querySelector("mark");
-        if (mark && codeDetails.open) {
-            mark.scrollIntoView({ block: "nearest" });
+        if (mark) {
+            mark.scrollIntoView({ block: "center" });
+        } else {
+            listing.parentElement?.scrollTo(0, 0);
         }
     };
 
@@ -151,7 +171,8 @@
     /**
      * Loads a program from a .cat file's bytes, and runs it.
      * @param {Uint8Array} bytes
-     * @param {string} file The file's name, for the code section
+     * @param {string} file The file's name, for the code dialog
+     * @returns {boolean} Whether the file loaded
      */
     const load = (bytes, file) => {
         try {
@@ -161,7 +182,7 @@
                 throw error;
             }
             showError(`${file}: ${error.line ? `line ${error.line}: ` : ""}${error.message}`);
-            return;
+            return false;
         }
         code = Parser.compile(program);
         spans = Listing.spans(program);
@@ -170,6 +191,7 @@
             button.setAttribute("aria-pressed", String(button.dataset["file"] === file));
         }
         run();
+        return true;
     };
 
     /**
@@ -177,7 +199,11 @@
      * @param {File} file
      */
     const loadFile = async (file) => {
-        load(new Uint8Array(await file.arrayBuffer()), file.name);
+        if (load(new Uint8Array(await file.arrayBuffer()), file.name)) {
+            // A file from the computer can't be loaded again from the URL
+            currentHash = "";
+            history.replaceState(null, "", location.pathname + location.search);
+        }
     };
 
     /**
@@ -197,29 +223,20 @@
         }
     };
 
-    /** Shows what the program is doing, when that changes. */
+    /** Acts on what the program is doing, when that changes. */
     const showStatus = () => {
         const status = interpreter?.status ?? null;
         if (status === shownStatus) {
             return;
         }
         shownStatus = status;
-        statusOutput.textContent = status === null ? "Choose a program" : {
-            running: "Running",
-            input: "Waiting for a number",
-            pause: "Press EXE to go on",
-            done: "Done. Press EXE to run it again",
-            stopped: "Stopped. Press EXE to run it again",
-            error: "Stopped on an error",
-        }[status];
-
         if (!interpreter) {
             return;
         }
         if (status === "done") {
             screen.printRight("Done");
         } else if (status === "error" && interpreter.error) {
-            showError(`Line ${interpreter.error.line}: ${interpreter.error.message}`);
+            showError(`Line ${interpreter.error.line}: ${interpreter.error.message}`, interpreter.error.line);
             showCode(interpreter.error.line);
         } else if (status === "stopped") {
             showCode(interpreter.line);
@@ -248,7 +265,26 @@
      * @param {typeof Games[number]} game
      */
     const loadGame = (game) => {
-        load(Uint8Array.from(atob(game.cat), (ch) => ch.charCodeAt(0)), game.file);
+        if (load(Uint8Array.from(atob(game.cat), (ch) => ch.charCodeAt(0)), game.file)) {
+            currentHash = hashOf(game);
+            history.replaceState(null, "", `#${currentHash}`);
+        }
+    };
+
+    /**
+     * A game's name in the URL's #, such as snake3 for snake3.cat.
+     * @param {typeof Games[number]} game
+     * @returns {string}
+     */
+    const hashOf = (game) => game.file.replace(/\.cat$/, "");
+
+    /**
+     * The game the URL's # names, if any, ignoring case.
+     * @returns {typeof Games[number] | undefined}
+     */
+    const gameFromHash = () => {
+        const name = decodeURIComponent(location.hash.slice(1)).toLowerCase();
+        return Games.find((game) => hashOf(game).toLowerCase() === name);
     };
 
     for (const game of Games) {
@@ -268,7 +304,7 @@
         button.append(game.name);
         button.addEventListener("click", () => loadGame(game));
         item.append(button);
-        gamesList.append(item);
+        gamesList.insertBefore(item, loadItem);
     }
 
     fileInput.addEventListener("change", () => {
@@ -293,17 +329,31 @@
     runButton.addEventListener("click", run);
     stopButton.addEventListener("click", () => interpreter?.stop());
     speedSelect.addEventListener("change", () => canvas.focus({ preventScroll: true }));
-    codeDetails.addEventListener("toggle", () => {
-        listing.querySelector("mark")?.scrollIntoView({ block: "nearest" });
-    });
+    showCodeButton.addEventListener("click", openCode);
+    errorLineButton.addEventListener("click", openCode);
+    showKeyboardButton.addEventListener("click", () => keyboardDialog.showModal());
+    for (const dialog of [codeDialog, keyboardDialog]) {
+        dialog.addEventListener("close", () => canvas.focus({ preventScroll: true }));
+    }
 
     Keypad.build(keypad, keys, press);
     Keypad.listen(keys, press, keypad);
 
-    const defaultGame = Games.find((game) => game.file === DEFAULT_GAME);
-    if (defaultGame) {
-        loadGame(defaultGame);
+    // Load the game the URL's # names, such as #mines7, or else the default
+    const firstGame = gameFromHash() ?? Games.find((game) => game.file === DEFAULT_GAME);
+    if (firstGame) {
+        loadGame(firstGame);
     }
+
+    // A # typed into the address bar loads that game. One that names no game puts back the current one.
+    window.addEventListener("hashchange", () => {
+        const game = gameFromHash();
+        if (game) {
+            loadGame(game);
+        } else {
+            history.replaceState(null, "", currentHash ? `#${currentHash}` : location.pathname + location.search);
+        }
+    });
 
     requestAnimationFrame((now) => {
         lastFrame = now;
