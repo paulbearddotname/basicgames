@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+
+# Exit on the first failing command. bash 3.2 ignores a failing [[ ]], so each check ends with || exit.
+set -e
+
+cd -- "$(dirname -- "$0")"
+
+./lint
+
+node --test emulator/test/
+
+echo >&2
+echo "All tests passed." >&2

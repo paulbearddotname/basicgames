@@ -1,0 +1,104 @@
+#!/usr/bin/env bash
+
+# Fail a pipeline if any stage fails, not just the last one
+set -o pipefail
+
+# Exit on the first failing command
+set -e
+
+usage ()
+{
+    local SCRIPT_NAME
+
+    SCRIPT_NAME=$(basename -- "$0")
+
+    echo "make-games version 1.0.0
+Copyright (c) 2026 Paul Beard.
+Website: paulbeard.name
+
+make-games writes js/games.js, which embeds the .cat files in the repository's root, so that the emulator can load them when it's opened as a file.
+
+Usage: ${SCRIPT_NAME:?} [-h]
+
+Options:
+ -h show this help" >&2
+}
+
+while getopts h OPT
+do
+    case "${OPT?}" in
+        *)
+            usage
+            [[ "${OPT?}" == h ]]
+            exit
+            ;;
+    esac
+done
+shift $((OPTIND-1))
+
+if [[ $# -ne 0 ]]
+then
+    usage
+    exit 1
+fi
+
+EMULATOR_DIR=$(cd -- "$(dirname -- "$0")" && pwd)
+ROOT_DIR=$(dirname -- "${EMULATOR_DIR:?}")
+DEST=${EMULATOR_DIR:?}/js/games.js
+
+# In version order, so that mines7 comes before mines10
+IFS=$'\n' read -r -d '' -a CATS <<EOD || true
+$(find -- "${ROOT_DIR:?}" -maxdepth 1 -type f -name '*.cat' | sort -V)
+EOD
+
+if [[ ${#CATS[@]} -eq 0 ]]
+then
+    echo "No .cat files in ${ROOT_DIR:?}" >&2
+    exit 1
+fi
+
+{
+    echo '// @ts-check'
+    echo '"use strict";'
+    echo '// Written by make-games from the .cat files in the root. Don'"'"'t edit it by hand.'
+    echo
+    echo '/**'
+    echo ' * The games in this repository, each with its .cat file in Base64.'
+    echo ' * @type {readonly { name: string, file: string, picture: string, cat: string }[]}'
+    echo ' */'
+    echo 'const Games = Object.freeze(['
+
+    for CAT in "${CATS[@]}"
+    do
+        FILE=$(basename -- "${CAT:?}")
+        STEM=${FILE%.cat}
+
+        NAME=$(sed -n 's/^File Name:\(.*\)$/\1/p' <"${CAT:?}" |
+
+        tr -d '\r' |
+
+        head -n 1)
+
+        if [[ ! "${NAME?}" =~ ^[A-Za-z0-9\ ._-]+$ ]]
+        then
+            echo "${FILE:?} has no File Name, or one with characters other than letters, digits, spaces, dots, dashes and underscores" >&2
+            exit 1
+        fi
+
+        PICTURE=-
+        if [[ -f "${ROOT_DIR:?}/${STEM:?}.gif" ]]
+        then
+            PICTURE=../${STEM:?}.gif
+        fi
+
+        CAT_BASE64=$(base64 <"${CAT:?}" |
+
+        tr -d '\n')
+
+        echo "    { name: \"${NAME:?}\", file: \"${FILE:?}\", picture: \"${PICTURE:?}\", cat: \"${CAT_BASE64:?}\" },"
+    done
+
+    echo ']);'
+} >"${DEST:?}"
+
+echo "Wrote ${DEST:?}" >&2

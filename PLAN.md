@@ -5,6 +5,17 @@ A plan for an HTML and JavaScript emulator that runs Casio fx-9750G PLUS BASIC p
 It emulates the BASIC language, the screen and the keys, not the calculator's hardware or ROM.
 That keeps it small, and means it needs no Casio firmware.
 
+## Progress
+
+As of 2026-12-06:
+
+- Milestones 1 to 4 are built: loading, the text and graphics screens, the keypad and the keyboard. All four games load and compile, and Mines V7 and Snake have been played in a browser.
+- Milestone 5, the speed: 50 instructions a second, so that the title animations step every 0.2 seconds, as in the GIFs. That is 46 instructions a second for the Mines games and 61 for Snake, so one speed can't match both exactly.
+- Milestone 6 is not done: the rest of the token table.
+- The screen class is named `Display`, not `Screen`, because browsers already have a `Screen`. `CalcError` lives in its own script, `errors.js`.
+- The fonts are traced from the GIFs where they show a character: 46 characters of the 5 by 7 font, and 38 of the small font, whose characters have their own widths. The text screens of Mines V1, Mines V7 and Snake match their GIFs pixel for pixel, and a test checks it. Mines 10 matches too, apart from the borders and commas its GIF's older version of the program didn't draw.
+- The code section highlights the code in Vim's default colours, darkened to keep a contrast of 7:1.
+
 ## Goals
 
 - Run the four games in this repository, `mines1`, `mines7`, `mines10` and `snake3`, as they run on the calculator.
@@ -122,6 +133,7 @@ The `.cat` files are text, with CRLF line endings, written by CASIO Program-Link
 - A `%End` line.
 - Tokens that aren't plain characters are written with a backslash: `\Locate`, `\->` for the assignment arrow, `\=>` for the jump arrow, `\<>`, `\>=`, `\<=`, `\theta`, `\r`, `\Mat`, `\Getkey`.
 - Tokens are escaped inside strings too, so `"f\or"` is the word `for`, stored as `f` followed by the `or` token. Strings hold tokens, not just characters.
+- `\@` and two hex digits is the character with that code, such as `\@25` for `%`.
 - Read a token by matching the longest name in the token table after each backslash. `\Goto1` is the `Goto` token followed by `1`, and `\!mark` is the `!` character.
 - Treat a line break as the end of a statement.
 
@@ -169,7 +181,7 @@ These are the statements the games use. Support them first, in this order:
 ### Running
 
 - Compile the program to a flat list of instructions with jump targets, and run it in a loop that does a set number of instructions per animation frame. The page never freezes, and a program that never ends can be stopped.
-- Run at about the calculator's speed by default, because the games' timing depends on it: Snake moves once per pass of its loop. Offer a speed control, such as normal, 4 times as fast, and as fast as possible, and work out the default by timing Snake on the calculator.
+- Run at about the calculator's speed by default, because the games' timing depends on it: Snake moves once per pass of its loop. Offer a speed control, from half the calculator's speed to as fast as possible. The default comes from the GIFs: their title animations show each frame for 0.2 seconds, which is about 50 instructions a second.
 - `?` and `◢` pause the program until the user answers or presses EXE.
 - AC/ON stops the program, as on the calculator.
 
@@ -187,7 +199,7 @@ These are the statements the games use. Support them first, in this order:
 `Getkey` returns the code of the key held down right now, or 0 if none is.
 It doesn't read from a queue.
 Snake depends on this: `Do:LpWhile Getkey=77` waits for ALPHA to be let go.
-So keep a set of the keys held down, from both the keypad and the keyboard, and have `Getkey` return one of them.
+So keep a set of the keys held down, from both the keypad and the keyboard, and have `Getkey` return the one pressed most recently.
 Hold a key that is pressed and let go within one frame until the program has had a chance to read it, so that quick taps aren't lost.
 
 ### Key codes
@@ -309,7 +321,7 @@ const Games = Object.freeze([
 2. **Text programs.** The parser and interpreter for the statements in `mines1`, `mines7` and `snake3`, the text screen, and the keyboard. Snake and Mines V7 are playable.
 3. **Keypad.** The on-screen keypad, aligned under the screen, held keys, and the layout for phones, checked on an iPhone.
 4. **Graphics.** `Cls`, `ViewWindow`, `Text`, `StoPict`, `RclPict` and the small font. Mines 10 is playable.
-5. **Speed.** Timing on the calculator, the default speed, and the speed control.
+5. **Speed.** The default speed, worked out from the GIFs' title animations, and the speed control.
 6. **Finish.** Errors, the rest of the token table, the HTML and CSS Style Guide checklist, and the README section.
 
 ## Tests
@@ -324,8 +336,3 @@ const Games = Object.freeze([
 - Interpreter tests: small programs run against a fake screen and fake keys, checking the screen's text and the variables afterwards.
 - Game tests: run each game with a script of key presses, and check the screen at set points, such as the title screen and the first move.
 - Check the page by hand in a desktop browser and on a phone, with the keypad and the keyboard.
-
-## Open questions
-
-- How fast the calculator runs, in statements per second, for the default speed.
-- Whether `Getkey` should return the most recently pressed key when several are held, or the one with the lowest code, as the calculator may.

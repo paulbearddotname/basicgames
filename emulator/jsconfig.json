@@ -1,0 +1,26 @@
+{
+    "compilerOptions": {
+        "checkJs": true,
+        "strict": true,
+        "noEmit": true,
+        "noUncheckedIndexedAccess": true,
+        "noImplicitOverride": true,
+        "target": "ES2022",
+        "lib": ["ES2023", "DOM", "DOM.Iterable"],
+        "types": []
+    },
+    "files": [
+        "js/types.js",
+        "js/errors.js",
+        "js/tokens.js",
+        "js/cat.js",
+        "js/listing.js",
+        "js/parser.js",
+        "js/interpreter.js",
+        "js/font.js",
+        "js/screen.js",
+        "js/keypad.js",
+        "js/games.js",
+        "js/main.js"
+    ]
+}

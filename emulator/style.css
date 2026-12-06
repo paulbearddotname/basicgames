@@ -1,0 +1,264 @@
+:root {
+    color-scheme: light dark;
+    --text: #1a1a1a;
+    --muted: #4a4a4a;
+    --background: #ffffff;
+    --link: #9a0606;
+    --link-background: #faf4f4;
+    --link-hover: #f5e8e8;
+    --code-background: #f6f6f6;
+    --mark: #f8e8e8;
+    --screen-ink: #1d2a1d;
+    --screen-paper: #c3cdb4;
+    --bezel: #2b2b2b;
+    --keypad: #f0f0f0;
+    --key: #dedede;
+    --key-hover: #d2d2d2;
+    --key-text: #1a1a1a;
+    --key-f: #3a3a3a;
+    --key-f-text: #ffffff;
+    --key-shift: #f0dcc4;
+    --key-alpha: #f1d8d8;
+    --key-del: #d9e2ec;
+    --key-exe: #9a0606;
+    --key-exe-text: #ffffff;
+    --label-shift: #6e3600;
+    --label-alpha: #800505;
+    --syntax-line-number: #4a4a4a;
+    --syntax-keyword: #8b2323;
+    --syntax-constant: #8b008b;
+    --syntax-variable: #004d4d;
+    --syntax-operator: #4b3a9e;
+}
+
+body {
+    max-width: 46rem;
+    margin-block: 0;
+    margin-inline: auto;
+    padding-block: 1.5rem 3rem;
+    padding-inline: max(1rem, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-right));
+    color: var(--text);
+    background: var(--background);
+    font-family: sans-serif;
+    line-height: 1.5;
+}
+
+h1 {
+    margin-block: 0 0.25rem;
+    font-size: 2rem;
+    line-height: 1.2;
+}
+
+header p {
+    margin-block: 0;
+    color: var(--muted);
+}
+
+h2 {
+    margin-block: 2rem 0.75rem;
+    font-size: 1.25rem;
+}
+
+h2 a {
+    padding: 0;
+    color: inherit;
+    background: none;
+    text-decoration: none;
+}
+
+a {
+    padding: 0.125rem 0.5rem;
+    border-radius: 4px;
+    color: var(--link);
+    background: var(--link-background);
+    text-decoration: none;
+}
+
+a:hover {
+    background: var(--link-hover);
+}
+
+a:focus-visible,
+button:focus-visible,
+select:focus-visible,
+summary:focus-visible,
+canvas:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+#games {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+#games button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.625rem;
+    border: 0;
+    border-radius: 4px;
+    color: var(--link);
+    background: var(--link-background);
+    font: 600 1rem sans-serif;
+    cursor: pointer;
+}
+
+#games button:hover {
+    background: var(--link-hover);
+}
+
+#games button[aria-pressed="true"] {
+    color: #ffffff;
+    background: var(--link);
+}
+
+#games img {
+    width: 8rem;
+    height: auto;
+    border-radius: 4px;
+    image-rendering: pixelated;
+}
+
+#file {
+    display: block;
+    max-width: 100%;
+    margin-block-start: 0.25rem;
+}
+
+label {
+    font-weight: 600;
+}
+
+details summary {
+    color: var(--link);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+table {
+    margin-block-start: 0.5rem;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+}
+
+th,
+td {
+    padding: 0.25rem 0.75rem 0.25rem 0;
+    text-align: left;
+    vertical-align: top;
+}
+
+kbd {
+    padding: 0 0.25rem;
+    border-radius: 4px;
+    background: var(--code-background);
+    font-size: 0.875em;
+}
+
+#code {
+    padding: 0.75rem;
+    border-radius: 4px;
+    background: var(--code-background);
+}
+
+#code-info {
+    margin-block: 0.5rem;
+    color: var(--muted);
+}
+
+pre {
+    margin: 0;
+    overflow-x: auto;
+    font-size: 0.875rem;
+}
+
+mark {
+    display: block;
+    color: var(--text);
+    background: var(--mark);
+}
+
+/* Syntax highlighting, in Vim's default colours, darkened to keep the contrast */
+.line-number {
+    color: var(--syntax-line-number);
+}
+
+.keyword {
+    color: var(--syntax-keyword);
+    font-weight: 600;
+}
+
+.string,
+.number {
+    color: var(--syntax-constant);
+}
+
+.variable {
+    color: var(--syntax-variable);
+}
+
+.operator {
+    color: var(--syntax-operator);
+}
+
+@media screen and (prefers-color-scheme: dark) {
+    :root {
+        --text: #e8e8e8;
+        --muted: #b8b8b8;
+        --background: #161616;
+        --link: #ffa3a3;
+        --link-background: #2e1c1c;
+        --link-hover: #3d2424;
+        --code-background: #222222;
+        --mark: #3a1a1a;
+        --screen-paper: #a9b39a;
+        --bezel: #0e0e0e;
+        --keypad: #262626;
+        --key: #3a3a3a;
+        --key-hover: #474747;
+        --key-text: #f0f0f0;
+        --key-f: #5a5a5a;
+        --key-shift: #5a3e1e;
+        --key-alpha: #5a2424;
+        --key-del: #2e3e50;
+        --label-shift: #ffbf80;
+        --label-alpha: #ffa3a3;
+        --syntax-line-number: #c4c4c4;
+        --syntax-keyword: #ffff60;
+        --syntax-constant: #ffa0a0;
+        --syntax-variable: #40ffff;
+        --syntax-operator: #ffa500;
+    }
+
+    #games button[aria-pressed="true"] {
+        color: #161616;
+    }
+}
+
+@media print {
+    main a[href^="http"]::after {
+        content: " (" attr(href) ")";
+    }
+
+    a {
+        padding: 0;
+        background: none;
+    }
+
+    details::details-content {
+        content-visibility: visible;
+    }
+
+    #games,
+    #controls,
+    #keypad {
+        display: none;
+    }
+}

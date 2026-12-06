@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+    <meta name="description" content="An emulator that runs Casio fx-9750G PLUS BASIC programs from .cat files, with an on-screen keypad and keyboard support.">
+
+    <meta property="og:type" content="website">
+
+    <meta property="og:title" content="Basic Games Emulator">
+
+    <meta property="og:description" content="Play Minesweeper and Snake for the Casio fx-9750G PLUS in a browser.">
+
+    <title>Basic Games Emulator</title>
+
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="stylesheet" href="screen.css">
+
+    <link rel="stylesheet" href="keypad.css">
+
+    <script src="js/errors.js" defer></script>
+
+    <script src="js/tokens.js" defer></script>
+
+    <script src="js/cat.js" defer></script>
+
+    <script src="js/listing.js" defer></script>
+
+    <script src="js/parser.js" defer></script>
+
+    <script src="js/interpreter.js" defer></script>
+
+    <script src="js/font.js" defer></script>
+
+    <script src="js/screen.js" defer></script>
+
+    <script src="js/keypad.js" defer></script>
+
+    <script src="js/games.js" defer></script>
+
+    <script src="js/main.js" defer></script>
+</head>
+<body>
+    <header>
+        <h1>Basic Games Emulator</h1>
+
+        <p>Runs Casio fx-9750G PLUS BASIC programs from <code>.cat</code> files.</p>
+    </header>
+
+    <main>
+        <section>
+            <h2><a id="programs" href="#programs">Programs</a></h2>
+
+            <p>Pick a game to load it and play it on the calculator below.</p>
+
+            <ul id="games"></ul>
+
+            <p>
+                <label for="file">Load another program from a <code>.cat</code> file</label>
+                <input id="file" type="file" accept=".cat">
+            </p>
+
+            <p>Or drop a <code>.cat</code> file anywhere on this page.</p>
+        </section>
+
+        <section id="calculator">
+            <h2><a id="calculator-heading" href="#calculator-heading">Calculator</a></h2>
+
+            <figure>
+                <canvas id="screen" width="128" height="64" tabindex="0" aria-label="Calculator screen"></canvas>
+
+                <menu id="keypad" aria-label="Keypad"></menu>
+            </figure>
+
+            <p id="controls">
+                <button id="run" type="button">Run</button>
+                <button id="stop" type="button">Stop</button>
+                <label for="speed">Speed</label>
+                <select id="speed">
+                    <option value="0.5">Half the calculator's</option>
+                    <option value="1" selected>Calculator</option>
+                    <option value="2">2 times as fast</option>
+                    <option value="4">4 times as fast</option>
+                    <option value="1000">As fast as possible</option>
+                </select>
+                <output id="status" for="run stop">Choose a program</output>
+            </p>
+
+            <p id="error" role="alert" hidden></p>
+
+            <details>
+                <summary>Keyboard</summary>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Computer key</th>
+                            <th>Calculator key</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td>Arrow keys</td>
+                            <td>Arrows</td>
+                        </tr>
+
+                        <tr>
+                            <td><kbd>Enter</kbd></td>
+                            <td>EXE</td>
+                        </tr>
+
+                        <tr>
+                            <td><kbd>Esc</kbd></td>
+                            <td>EXIT</td>
+                        </tr>
+
+                        <tr>
+                            <td><kbd>Backspace</kbd></td>
+                            <td>DEL</td>
+                        </tr>
+
+                        <tr>
+                            <td><kbd>Delete</kbd></td>
+                            <td>AC/ON, which stops the program</td>
+                        </tr>
+
+                        <tr>
+                            <td><kbd>0</kbd> to <kbd>9</kbd>, <kbd>.</kbd>, <kbd>+</kbd>, <kbd>-</kbd>, <kbd>*</kbd>, <kbd>/</kbd>, <kbd>^</kbd>, <kbd>(</kbd>, <kbd>)</kbd>, <kbd>,</kbd></td>
+                            <td>The same keys</td>
+                        </tr>
+
+                        <tr>
+                            <td><kbd>Space</kbd></td>
+                            <td><kbd>.</kbd>, which is SPACE with ALPHA</td>
+                        </tr>
+
+                        <tr>
+                            <td><kbd>F1</kbd> to <kbd>F6</kbd></td>
+                            <td>F1 to F6</td>
+                        </tr>
+
+                        <tr>
+                            <td><kbd>Shift</kbd></td>
+                            <td>SHIFT</td>
+                        </tr>
+
+                        <tr>
+                            <td><kbd>Alt</kbd></td>
+                            <td>ALPHA</td>
+                        </tr>
+
+                        <tr>
+                            <td><kbd>M</kbd>, <kbd>O</kbd>, <kbd>V</kbd>, <kbd>E</kbd></td>
+                            <td>MENU, OPTN, VARS, EXP</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </details>
+        </section>
+
+        <section>
+            <h2><a id="code-heading" href="#code-heading">Code</a></h2>
+
+            <details id="code">
+                <summary>Show the program's code</summary>
+
+                <p id="code-info">No program loaded.</p>
+
+                <pre><code id="listing"></code></pre>
+            </details>
+        </section>
+    </main>
+</body>
+</html>
