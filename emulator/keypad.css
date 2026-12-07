@@ -79,7 +79,7 @@
     background: var(--key-hover);
 }
 
-#keypad button.down {
+#keypad button.pressed {
     filter: brightness(0.85);
 }
 

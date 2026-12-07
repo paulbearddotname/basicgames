@@ -193,12 +193,12 @@ const Keypad = (() => {
             button.addEventListener("pointerdown", (event) => {
                 event.preventDefault();
                 button.setPointerCapture(event.pointerId);
-                button.classList.add("down");
+                button.classList.add("pressed");
                 state.press(key.code);
                 onPress(key.code);
             });
             const up = () => {
-                button.classList.remove("down");
+                button.classList.remove("pressed");
                 state.release(key.code);
             };
             button.addEventListener("pointerup", up);
@@ -217,7 +217,7 @@ const Keypad = (() => {
 
     /**
      * Presses calculator keys from the computer's keyboard, except while
-     * the user types into a form field.
+     * the user types into a form field, or a dialog fills the page.
      * @param {KeyState} state
      * @param {(code: number) => void} onPress
      * @param {HTMLElement} list The keypad, to show keys as pressed
@@ -230,7 +230,7 @@ const Keypad = (() => {
 
         /** @param {number} code @param {boolean} down */
         const show = (code, down) => {
-            list.querySelector(`[data-key="${code}"]`)?.classList.toggle("down", down);
+            list.querySelector(`[data-key="${code}"]`)?.classList.toggle("pressed", down);
         };
 
         /** @param {KeyboardEvent} event */
@@ -239,7 +239,7 @@ const Keypad = (() => {
         window.addEventListener("keydown", (event) => {
             const pressed = code(event);
             if (pressed === undefined || typing(event.target) || event.metaKey || event.ctrlKey
-                || document.querySelector("dialog[open]")) {
+                || document.querySelector("dialog:modal")) {
                 return;
             }
             event.preventDefault();
@@ -258,7 +258,7 @@ const Keypad = (() => {
         });
         window.addEventListener("blur", () => {
             state.releaseAll();
-            list.querySelectorAll(".down").forEach((button) => button.classList.remove("down"));
+            list.querySelectorAll(".pressed").forEach((button) => button.classList.remove("pressed"));
         });
     };
 

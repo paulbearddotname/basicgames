@@ -14,7 +14,7 @@
     --tool-main-hover: #3a3a3a;
     --tool-main-text: #ffffff;
     --code-background: #f6f6f6;
-    --mark: #f8e8e8;
+    --mark: #f5c6c6;
     --screen-ink: #1d2a1d;
     --screen-paper: #c3cdb4;
     --bezel: #2b2b2b;
@@ -292,7 +292,29 @@ main {
     container-type: size;
 }
 
-/* Full-page dialogs, for the code and the keyboard */
+/*
+ * On a large screen, a dialog sits at the right of the calculator, which
+ * moves left to make room, and keeps playing.
+ */
+body:has(dialog[open]:not(:modal)) {
+    grid-template-columns: minmax(0, 1fr) min(40rem, 50%);
+}
+
+body > header {
+    grid-column: 1 / -1;
+}
+
+dialog[open]:not(:modal) {
+    position: static;
+    grid-row: 2;
+    grid-column: 2;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    border-inline-start: 1px solid var(--tool);
+}
+
+/* Full-page dialogs, for the code and the keyboard, on a small screen */
 dialog {
     box-sizing: border-box;
     width: 100%;
@@ -375,9 +397,12 @@ kbd {
     font-size: 0.875em;
 }
 
-mark {
+/* Each line is a block, so that the highlight of the line running spans the listing's width */
+#listing .line {
     display: block;
-    color: var(--text);
+}
+
+#listing .current {
     background: var(--mark);
 }
 
@@ -479,6 +504,7 @@ mark {
         flex-wrap: nowrap;
         align-items: stretch;
         grid-row: 1;
+        grid-column: 1;
         overflow-y: auto;
     }
 
@@ -508,7 +534,7 @@ mark {
         --tool-main-hover: #d4d4d4;
         --tool-main-text: #000000;
         --code-background: #222222;
-        --mark: #3a1a1a;
+        --mark: #5a2424;
         --screen-paper: #a9b39a;
         --bezel: #0e0e0e;
         --keypad: #262626;

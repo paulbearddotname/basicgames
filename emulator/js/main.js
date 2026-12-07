@@ -104,51 +104,110 @@
         errorLineButton.textContent = `Show line ${line}`;
     };
 
-    /**
-     * Shows the program's code, highlighted, with one line marked, if any.
-     * @param {number} marked The line to mark, counted from 1, or 0
-     */
-    const showCode = (marked) => {
+    /** The listing's lines, one element each, in order. @type {HTMLElement[]} */
+    let lineElements = [];
+    /** The line that's highlighted, counted from 1, or 0. */
+    let markedLine = 0;
+
+    /** Writes the program's code into the listing, highlighted. */
+    const showCode = () => {
         const width = String(spans.length).length;
-        /** @type {(string | HTMLElement)[]} */
-        const parts = [];
-        spans.forEach((line, index) => {
+        lineElements = spans.map((line, index) => {
+            const element = document.createElement("span");
+            element.className = "line";
             const number = document.createElement("span");
             number.className = "line-number";
             number.textContent = `${String(index + 1).padStart(width, " ")}  `;
-            /** @type {(string | HTMLElement)[]} */
-            const pieces = [number];
+            element.append(number);
             for (const piece of line) {
                 if (piece.kind === "text") {
-                    pieces.push(piece.text);
+                    element.append(piece.text);
                 } else {
                     const span = document.createElement("span");
                     span.className = piece.kind;
                     span.textContent = piece.text;
-                    pieces.push(span);
+                    element.append(span);
                 }
             }
-            pieces.push("\n");
-            if (index + 1 === marked) {
-                const mark = document.createElement("mark");
-                mark.append(...pieces);
-                parts.push(mark);
-            } else {
-                parts.push(...pieces);
-            }
+            element.append("\n");
+            return element;
         });
-        listing.replaceChildren(...parts);
-        if (codeDialog.open) {
-            listing.querySelector("mark")?.scrollIntoView({ block: "center" });
+        listing.replaceChildren(...lineElements);
+        markedLine = 0;
+    };
+
+    /**
+     * Whether a line of the listing is in view.
+     * @param {HTMLElement} element
+     */
+    const inView = (element) => {
+        const scroller = listing.parentElement;
+        if (!scroller) {
+            return false;
+        }
+        const line = element.getBoundingClientRect();
+        const view = scroller.getBoundingClientRect();
+        return line.bottom > view.top && line.top < view.bottom;
+    };
+
+    /**
+     * Highlights one line of the listing, the one running or the one the
+     * program stopped on. While the code is open, the listing follows the
+     * highlight, unless it was scrolled away from it.
+     * @param {number} line Counted from 1, or 0 for none
+     */
+    const markLine = (line) => {
+        if (line === markedLine) {
+            return;
+        }
+        const old = lineElements[markedLine - 1];
+        const following = !old || inView(old);
+        old?.classList.remove("current");
+        markedLine = line;
+        const current = lineElements[line - 1];
+        if (!current) {
+            return;
+        }
+        current.classList.add("current");
+        if (codeDialog.open && following) {
+            current.scrollIntoView({ block: "nearest" });
         }
     };
 
-    /** Opens the code, at the marked line if there is one. */
+    /**
+     * The small-screen layout, as in the stylesheet. There a dialog fills the
+     * page; elsewhere it sits beside the calculator, which keeps playing.
+     */
+    const smallScreen = matchMedia("screen and (max-width: 40rem), screen and (max-height: 44rem)");
+
+    /**
+     * Opens a dialog, in place of the other one, as the layout has it.
+     * @param {HTMLDialogElement} dialog
+     */
+    const openDialog = (dialog) => {
+        for (const other of [codeDialog, keyboardDialog]) {
+            if (other !== dialog) {
+                other.close();
+            }
+        }
+        if (dialog.open) {
+            dialog.close();
+        }
+        if (smallScreen.matches) {
+            dialog.showModal();
+        } else {
+            dialog.show();
+            // The keys still play the calculator, beside the dialog
+            canvas.focus({ preventScroll: true });
+        }
+    };
+
+    /** Opens the code, at the highlighted line if there is one. */
     const openCode = () => {
-        codeDialog.showModal();
-        const mark = listing.querySelector("mark");
-        if (mark) {
-            mark.scrollIntoView({ block: "center" });
+        openDialog(codeDialog);
+        const current = lineElements[markedLine - 1];
+        if (current) {
+            current.scrollIntoView({ block: "center" });
         } else {
             listing.parentElement?.scrollTo(0, 0);
         }
@@ -162,7 +221,7 @@
         keys.releaseAll();
         screen.reset();
         showError("");
-        showCode(0);
+        markLine(0);
         interpreter = new Interpreter(code, memory, screen, keys);
         shownStatus = null;
         canvas.focus({ preventScroll: true });
@@ -186,6 +245,7 @@
         }
         code = Parser.compile(program);
         spans = Listing.spans(program);
+        showCode();
         codeInfo.textContent = `${program.name} · ${file} · ${program.capacity} bytes`;
         for (const button of gamesList.querySelectorAll("button")) {
             button.setAttribute("aria-pressed", String(button.dataset["file"] === file));
@@ -237,10 +297,22 @@
             screen.printRight("Done");
         } else if (status === "error" && interpreter.error) {
             showError(`Line ${interpreter.error.line}: ${interpreter.error.message}`, interpreter.error.line);
-            showCode(interpreter.error.line);
-        } else if (status === "stopped") {
-            showCode(interpreter.line);
         }
+    };
+
+    /**
+     * The line to highlight: the one running, or waiting for a key, or the
+     * one the program stopped on, or 0 once it's done.
+     * @returns {number}
+     */
+    const runningLine = () => {
+        if (!interpreter || interpreter.status === "done") {
+            return 0;
+        }
+        if (interpreter.status === "error") {
+            return interpreter.error?.line ?? 0;
+        }
+        return interpreter.line;
     };
 
     /**
@@ -254,6 +326,7 @@
             interpreter.step(Math.max(1, Math.round(BASE_SPEED * Number(speedSelect.value) * seconds)));
         }
         showStatus();
+        markLine(runningLine());
         if (screen.dirty) {
             screen.paint(context, colours);
         }
@@ -331,10 +404,18 @@
     speedSelect.addEventListener("change", () => canvas.focus({ preventScroll: true }));
     showCodeButton.addEventListener("click", openCode);
     errorLineButton.addEventListener("click", openCode);
-    showKeyboardButton.addEventListener("click", () => keyboardDialog.showModal());
+    showKeyboardButton.addEventListener("click", () => openDialog(keyboardDialog));
     for (const dialog of [codeDialog, keyboardDialog]) {
         dialog.addEventListener("close", () => canvas.focus({ preventScroll: true }));
     }
+    // An open dialog opens again in the new layout's way when the window changes size
+    smallScreen.addEventListener("change", () => {
+        if (codeDialog.open) {
+            openCode();
+        } else if (keyboardDialog.open) {
+            openDialog(keyboardDialog);
+        }
+    });
 
     Keypad.build(keypad, keys, press);
     Keypad.listen(keys, press, keypad);
