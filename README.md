@@ -2,6 +2,8 @@
 
 Basic Games is a set of Minesweeper and Snake games, written in Casio BASIC for the Casio fx-9750G PLUS calculator.
 
+![A Casio fx-9750G PLUS calculator showing the Mines V7 title screen, the game files, and the emulator showing the Snake V3 title screen in a browser](illustration.svg)
+
 ## Website
 
 https://paulbeard.name
