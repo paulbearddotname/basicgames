@@ -4,9 +4,6 @@
     --muted: #4a4a4a;
     --background: #ffffff;
     --bar: #f6f6f6;
-    --link: #9a0606;
-    --link-background: #faf4f4;
-    --link-hover: #f5e8e8;
     --tool: #e4e4e4;
     --tool-hover: #d4d4d4;
     --tool-text: #000000;
@@ -95,20 +92,21 @@ h1 {
     gap: 0.25rem;
 }
 
+/* Text buttons are all the same height, in normal weight */
 button,
 select {
-    min-height: 2.25rem;
-    font: 600 0.875rem sans-serif;
+    box-sizing: border-box;
+    height: 1.75rem;
+    font: 400 0.875rem sans-serif;
 }
 
-/* The controls at the top are black, grey and white, to set them apart from the programs */
 #toolbar button,
 dialog form button {
     display: inline-flex;
     align-items: center;
     gap: 0.375rem;
     padding-block: 0;
-    padding-inline: 0.75rem;
+    padding-inline: 0.5rem;
     border: 0;
     border-radius: 4px;
     color: var(--tool-text);
@@ -146,7 +144,6 @@ dialog form button:hover {
 
 label {
     font-size: 0.875rem;
-    font-weight: 600;
 }
 
 #toolbar label {
@@ -172,20 +169,19 @@ dialog form svg {
     list-style: none;
 }
 
-/* The links' text colour is black or white, as GitHub's logo guidelines ask of its logo */
+/* The links' text is black or white, as GitHub's logo guidelines ask of its logo */
 #links a {
     display: flex;
     align-items: center;
     box-sizing: border-box;
     gap: 0.375rem;
-    min-height: 2.25rem;
+    height: 1.75rem;
     padding-block: 0;
     padding-inline: 0.5rem;
     border-radius: 4px;
     color: var(--tool-text);
     background: var(--tool);
     font-size: 0.875rem;
-    font-weight: 600;
     text-decoration: none;
 }
 
@@ -221,8 +217,8 @@ dialog form svg {
     padding: 0.375rem;
     border: 0;
     border-radius: 4px;
-    color: var(--link);
-    background: var(--link-background);
+    color: var(--tool-text);
+    background: var(--tool);
     font: 600 0.875rem sans-serif;
     line-height: 1.2;
     text-align: center;
@@ -231,12 +227,12 @@ dialog form svg {
 
 #games button:hover,
 #load label:hover {
-    background: var(--link-hover);
+    background: var(--tool-hover);
 }
 
+/* The program running shows the hover background, as the page being viewed does */
 #games button[aria-pressed="true"] {
-    color: #ffffff;
-    background: var(--link);
+    background: var(--tool-hover);
 }
 
 #games img {
@@ -443,12 +439,14 @@ kbd {
         gap: 0.375rem;
     }
 
+    /* Without their pictures, the programs are text buttons */
     #games button,
     #load label {
         min-width: 0;
-        min-height: 2.25rem;
-        padding-block: 0.25rem;
-        padding-inline: 0.625rem;
+        height: 1.75rem;
+        padding-block: 0;
+        padding-inline: 0.5rem;
+        font-weight: 400;
         white-space: nowrap;
     }
 
@@ -470,8 +468,7 @@ kbd {
     #links a,
     dialog form button {
         justify-content: center;
-        min-width: 2.25rem;
-        padding-inline: 0.5rem;
+        min-width: 1.75rem;
     }
 
     /* The links sit at the right of the toolbar's row */
@@ -524,9 +521,6 @@ kbd {
         --muted: #b8b8b8;
         --background: #161616;
         --bar: #202020;
-        --link: #ffa3a3;
-        --link-background: #2e1c1c;
-        --link-hover: #3d2424;
         --tool: #3a3a3a;
         --tool-hover: #4a4a4a;
         --tool-text: #ffffff;
@@ -553,10 +547,6 @@ kbd {
         --syntax-constant: #ffa0a0;
         --syntax-variable: #40ffff;
         --syntax-operator: #ffa500;
-    }
-
-    #games button[aria-pressed="true"] {
-        color: #161616;
     }
 }
 
