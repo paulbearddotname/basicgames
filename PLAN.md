@@ -63,9 +63,9 @@ Put the emulator in its own folder, so that the games stay in the root:
 | `emulator/make-games` | Writes `js/games.js` from the `.cat` files in the root |
 | `emulator/test/load.js` | Loads the scripts into Node for the tests |
 
-- Follow the HTML and CSS Style Guide for `index.html` and the stylesheets: no `<style>` or `style` attributes, no `<div>`, a favicon, a description and Open Graph tags, dark mode and a visible focus style.
+- Follow the HTML and CSS Style Guide for `index.html` and the stylesheets: no `<style>` or `style` attributes, no `<div>`, a favicon, a description, Open Graph tags, dark mode, and a visible focus style.
 - The guide asks for one stylesheet, `style.css`. The emulator splits its CSS into three, one for the page and one for each large part of it, because the keypad's rules alone would make one file hard to follow. Link them in the order above, so that `style.css` sets the colours the others use.
-- Share colours between the stylesheets with custom properties, such as `--screen-ink`, set on `:root` in `style.css`, with the dark mode values in its `prefers-color-scheme` query.
+- Share colours between the stylesheets with custom properties, such as `--screen-ink`, set on `:root` in `style.css`, with the dark mode values in its `prefers-color-scheme` query. Use the guide's own colours, such as `--panel` and `--track`, by its names, and add one only for what the guide has no colour for, such as the screen, the coloured keys, and the code highlighting.
 
 ## JavaScript
 
@@ -260,6 +260,7 @@ Fill in the rest of the keypad from the calculator's key code chart, and check e
 | Delete | AC/ON |
 
 - Listen on `keydown` and `keyup`, ignoring repeats, and call `preventDefault()` for mapped keys only, so that browser shortcuts still work.
+- Let Enter and Space press the button or link that has the focus, rather than EXE and `.`, so that the page works with the keyboard alone.
 - Let go of every key when the window loses focus, so that no key sticks.
 - Show the computer key on each button's tooltip, and list the map in a full-page Keyboard dialog.
 
@@ -270,10 +271,10 @@ The page is laid out as an emulator program, not a document: it fills the window
 - A `<header>` with:
   - the title, "Program emulator for Casio fx-9750G PLUS calculators", which is also the page's `<title>`;
   - a toolbar with Run, Stop, the speed, and buttons that open the Code and Keyboard dialogs;
-  - the programs: a tile for each game in this repository, and a last tile, in the same style, that loads another program from a `.cat` file. A `.cat` file can also be dropped anywhere on the page.
+  - the programs: a track that holds a tile for each game in this repository, as a choice of one of a few, and beside it a button that loads another program from a `.cat` file. A `.cat` file can also be dropped anywhere on the page.
 - A `<main>` with the calculator, sized to fit the space left: the screen, with the keypad straight below it.
 - No status bar. When a program ends, the screen shows Done, as on the calculator. When a program stops on an error, or a file can't be loaded, a banner over the bottom of the screen says why, with a button that shows the error's line in the code. The banner goes when a program runs or loads.
-- The code and the keyboard help are full-page `<dialog>` elements, opened with `showModal()` and closed with a Close button or Esc. While one is open, the computer's keys don't press calculator keys.
+- The code and the keyboard help are `<dialog>` elements, closed with a Close button. On a small screen they fill the page, opened with `showModal()`, and the computer's keys don't press calculator keys. On a large screen they sit beside the calculator, opened with `show()`, and it keeps playing.
 - The screen and the keypad are one column of the same width, as on the calculator. The F1 to F6 keys span exactly the width of the screen's pixels, so that each key sits under the sixth of the screen's bottom row that names it, as programs and menus expect.
 - The calculator's sizes are all in `cqi`, hundredths of its width, so that its height is always 1.5 times its width. Its width is the smallest of the space's width, the space's height divided by 1.5, and 28rem.
 - This differs from the HTML and CSS Style Guide, which lays a page out as a column of text at most 46rem wide.
@@ -283,7 +284,8 @@ The page is laid out as an emulator program, not a document: it fills the window
 The page works on an iPhone, from the narrowest current one, 375 CSS pixels wide, up.
 
 - Set the viewport tag, as the HTML and CSS Style Guide asks.
-- Below 40rem wide or 44rem high, the program tiles show their names only, and wrap onto a second row, to leave room for the calculator.
+- Lay the page out for a phone first. From 48rem wide and 44rem high, the program tiles show their pictures too, and a dialog sits beside the calculator.
+- Keep the title at 1rem on a phone, rather than the 2rem the HTML and CSS Style Guide asks for, to leave room for the calculator.
 - On a short, wide screen, such as a phone on its side, the header becomes a side panel, so that the calculator gets the window's full height.
 - The keys scale with the calculator, so on a phone they are smaller than Apple's 44-pixel touch target, so that the whole calculator fits without scrolling.
 - Stop the page from zooming or scrolling when a key is tapped fast: `touch-action: manipulation` on the keypad, and `user-select: none` on the keys.

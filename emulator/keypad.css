@@ -12,7 +12,7 @@
     margin: 0;
     padding: 2.5cqi 3cqi 3cqi;
     border-radius: 0 0 1.5cqi 1.5cqi;
-    background: var(--keypad);
+    background: var(--panel);
     list-style: none;
     touch-action: manipulation;
     user-select: none;
@@ -60,14 +60,16 @@
     flex-direction: column;
     align-items: center;
     justify-content: flex-end;
+    gap: 0;
     min-width: 0;
     height: 9cqi;
     min-height: 0;
     padding: 0.5cqi;
     border: 0;
     border-radius: 1.2cqi;
-    color: var(--key-text);
-    background: var(--key);
+    corner-shape: round;
+    color: var(--text);
+    background: var(--track);
     font: 600 3.3cqi sans-serif;
     line-height: 1.1;
     white-space: nowrap;
@@ -76,7 +78,7 @@
 }
 
 #keypad button:hover {
-    background: var(--key-hover);
+    background: var(--hover);
 }
 
 #keypad button.pressed {
@@ -85,7 +87,7 @@
 
 #keypad li.f button {
     height: 7.5cqi;
-    color: var(--key-f-text);
+    color: var(--key-light-text);
     background: var(--key-f);
 }
 
@@ -106,12 +108,12 @@
 }
 
 #keypad li.exe button {
-    color: var(--key-exe-text);
+    color: var(--key-light-text);
     background: var(--key-exe);
 }
 
 #keypad li.exe .shift {
-    color: var(--key-exe-text);
+    color: var(--key-light-text);
 }
 
 #keypad li.left button,

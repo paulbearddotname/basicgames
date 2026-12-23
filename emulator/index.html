@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-NZ">
 <head>
     <meta charset="utf-8">
 
@@ -8,6 +8,8 @@
     <meta name="description" content="An emulator that runs Casio fx-9750G PLUS BASIC programs from .cat files, with an on-screen keypad and keyboard support.">
 
     <meta property="og:type" content="website">
+
+    <meta property="og:site_name" content="Basic Games">
 
     <meta property="og:url" content="https://paulbeard.name/projects/basicgames/emulator/">
 
@@ -58,14 +60,18 @@
     <script src="js/main.js" defer></script>
 </head>
 <body>
+    <a class="skip" href="#screen">Skip to the calculator</a>
+
     <header>
         <h1>Program emulator for Casio fx-9750G PLUS<span class="long"> calculators</span></h1>
 
         <menu id="toolbar" aria-label="Controls">
-            <li><button id="run" type="button" title="Run"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><g fill="currentColor"><path d="M7 4v16l13-8z"/></g></svg><span class="label">Run</span></button></li>
-            <li><button id="stop" type="button" title="Stop"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><g fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="1"/></g></svg><span class="label">Stop</span></button></li>
+            <li><button id="run" type="button" class="primary"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="currentColor"><path d="M7 4v16l13-8z"/></g></svg>Run</button></li>
+
+            <li><button id="stop" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="1"/></g></svg>Stop</button></li>
+
             <li>
-                <label for="speed" title="Speed"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 18a9 9 0 1 1 15.6 0M12 14l4-5"/></g></svg><span class="label">Speed</span></label>
+                <label for="speed"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 18a9 9 0 1 1 15.6 0M12 14l4-5"/></g></svg>Speed</label>
                 <select id="speed">
                     <option value="0.5">Half</option>
                     <option value="1" selected>Calculator</option>
@@ -74,29 +80,32 @@
                     <option value="1000">Fastest</option>
                 </select>
             </li>
-            <li><button id="show-code" type="button" aria-haspopup="dialog" title="Code"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></g></svg><span class="label">Code</span></button></li>
-            <li><button id="show-keyboard" type="button" aria-haspopup="dialog" title="Keyboard"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></g></svg><span class="label">Keyboard</span></button></li>
+
+            <li><button id="show-code" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></g></svg>Code</button></li>
+
+            <li><button id="show-keyboard" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></g></svg>Keyboard</button></li>
         </menu>
 
         <nav id="links" aria-label="Elsewhere">
             <ul>
-                <li><a href="https://github.com/paulbearddotname/basicgames" title="Source on GitHub"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span class="label">Source on GitHub</span></a></li>
-                <li><a href="https://paulbeard.name/" title="Website"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></g></svg><span class="label">Website</span></a></li>
+                <li><a href="https://github.com/paulbearddotname/basicgames"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Source on GitHub</a></li>
+
+                <li><a href="https://paulbeard.name/"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></g></svg>Website</a></li>
             </ul>
         </nav>
 
-        <nav id="programs" aria-label="Programs">
-            <ul id="games">
-                <li id="load">
-                    <input id="file" type="file" accept=".cat">
-                    <label for="file" title="Or drop a .cat file anywhere on this page">
-                        <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                        Load another program
-                        <small>from a .cat file</small>
-                    </label>
-                </li>
-            </ul>
-        </nav>
+        <section id="programs" aria-label="Programs">
+            <p id="games" role="group" aria-label="Games"></p>
+
+            <p id="load">
+                <input id="file" type="file" accept=".cat">
+
+                <label for="file" title="Or drop a .cat file anywhere on this page">
+                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    Load another program
+                </label>
+            </p>
+        </section>
     </header>
 
     <main>
@@ -105,7 +114,7 @@
 
             <p id="error" role="alert" hidden>
                 <span id="error-message"></span>
-                <button id="error-line" type="button">Show the line</button>
+                <button id="error-line" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></g></svg><span id="error-line-label">Show the line</span></button>
             </p>
 
             <menu id="keypad" aria-label="Keypad"></menu>
@@ -119,7 +128,7 @@
             <p id="code-info">No program loaded.</p>
 
             <form method="dialog">
-                <button type="submit" title="Close"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></g></svg><span class="label">Close</span></button>
+                <button type="submit"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></g></svg>Close</button>
             </form>
         </header>
 
@@ -133,7 +142,7 @@
             <p>Play with the keypad, or with these keys. Drop a <code>.cat</code> file anywhere on the page to load it.</p>
 
             <form method="dialog">
-                <button type="submit" title="Close"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></g></svg><span class="label">Close</span></button>
+                <button type="submit"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></g></svg>Close</button>
             </form>
         </header>
 

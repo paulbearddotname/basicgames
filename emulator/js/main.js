@@ -2,7 +2,7 @@
 "use strict";
 
 // Wires the page together: the program picker, the screen, the keypad, the
-// controls and the code section.
+// controls, and the code section.
 {
     /**
      * Instructions a second at the Calculator speed. The games' GIFs show
@@ -34,7 +34,7 @@
 
     const canvas = element("screen", HTMLCanvasElement);
     const keypad = element("keypad", HTMLMenuElement);
-    const gamesList = element("games", HTMLUListElement);
+    const gamesList = element("games", HTMLParagraphElement);
     const fileInput = element("file", HTMLInputElement);
     const runButton = element("run", HTMLButtonElement);
     const stopButton = element("stop", HTMLButtonElement);
@@ -42,7 +42,7 @@
     const errorBar = element("error", HTMLParagraphElement);
     const errorMessage = element("error-message", HTMLSpanElement);
     const errorLineButton = element("error-line", HTMLButtonElement);
-    const loadItem = element("load", HTMLLIElement);
+    const errorLineLabel = element("error-line-label", HTMLSpanElement);
     const codeDialog = element("code-dialog", HTMLDialogElement);
     const keyboardDialog = element("keyboard-dialog", HTMLDialogElement);
     const showCodeButton = element("show-code", HTMLButtonElement);
@@ -101,7 +101,7 @@
         errorMessage.textContent = message;
         errorBar.hidden = message === "";
         errorLineButton.hidden = line === 0;
-        errorLineButton.textContent = `Show line ${line}`;
+        errorLineLabel.textContent = `Show line ${line}`;
     };
 
     /** The listing's lines, one element each, in order. @type {HTMLElement[]} */
@@ -175,10 +175,10 @@
     };
 
     /**
-     * The small-screen layout, as in the stylesheet. There a dialog fills the
-     * page; elsewhere it sits beside the calculator, which keeps playing.
+     * The large-screen layout, as in the stylesheet. There a dialog sits beside
+     * the calculator, which keeps playing; elsewhere it fills the page.
      */
-    const smallScreen = matchMedia("screen and (max-width: 40rem), screen and (max-height: 44rem)");
+    const largeScreen = matchMedia("screen and (width >= 48rem) and (height >= 44rem)");
 
     /**
      * Opens a dialog, in place of the other one, as the layout has it.
@@ -193,12 +193,12 @@
         if (dialog.open) {
             dialog.close();
         }
-        if (smallScreen.matches) {
-            dialog.showModal();
-        } else {
+        if (largeScreen.matches) {
             dialog.show();
             // The keys still play the calculator, beside the dialog
             canvas.focus({ preventScroll: true });
+        } else {
+            dialog.showModal();
         }
     };
 
@@ -361,7 +361,6 @@
     };
 
     for (const game of Games) {
-        const item = document.createElement("li");
         const button = document.createElement("button");
         button.type = "button";
         button.dataset["file"] = game.file;
@@ -376,8 +375,7 @@
         }
         button.append(game.name);
         button.addEventListener("click", () => loadGame(game));
-        item.append(button);
-        gamesList.insertBefore(item, loadItem);
+        gamesList.append(button);
     }
 
     fileInput.addEventListener("change", () => {
@@ -400,7 +398,11 @@
     });
 
     runButton.addEventListener("click", run);
-    stopButton.addEventListener("click", () => interpreter?.stop());
+    stopButton.addEventListener("click", () => {
+        interpreter?.stop();
+        // Enter is EXE again, rather than pressing Stop
+        canvas.focus({ preventScroll: true });
+    });
     speedSelect.addEventListener("change", () => canvas.focus({ preventScroll: true }));
     showCodeButton.addEventListener("click", openCode);
     errorLineButton.addEventListener("click", openCode);
@@ -409,7 +411,7 @@
         dialog.addEventListener("close", () => canvas.focus({ preventScroll: true }));
     }
     // An open dialog opens again in the new layout's way when the window changes size
-    smallScreen.addEventListener("change", () => {
+    largeScreen.addEventListener("change", () => {
         if (codeDialog.open) {
             openCode();
         } else if (keyboardDialog.open) {

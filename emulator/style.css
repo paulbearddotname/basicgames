@@ -1,31 +1,30 @@
 :root {
     color-scheme: light dark;
-    --text: #1a1a1a;
-    --muted: #4a4a4a;
+    --radius: 4px;
+    --corner: round;
+    --field-radius: 4px;
     --background: #ffffff;
-    --bar: #f6f6f6;
-    --tool: #e4e4e4;
-    --tool-hover: #d4d4d4;
-    --tool-text: #000000;
-    --tool-main: #000000;
-    --tool-main-hover: #3a3a3a;
-    --tool-main-text: #ffffff;
+    --text: #1c1c1c;
+    --panel: #f3f3f3;
+    --track: #e4e4e4;
+    --chosen: #ffffff;
+    --hover: #d4d4d4;
+    --primary: #1c1c1c;
+    --primary-text: #ffffff;
+    --primary-hover: #3a3a3a;
+    --danger: #9a0606;
+    --field-border: #767676;
     --code-background: #f6f6f6;
     --mark: #f5c6c6;
     --screen-ink: #1d2a1d;
     --screen-paper: #c3cdb4;
     --bezel: #2b2b2b;
-    --keypad: #f0f0f0;
-    --key: #dedede;
-    --key-hover: #d2d2d2;
-    --key-text: #1a1a1a;
+    --key-light-text: #ffffff;
     --key-f: #3a3a3a;
-    --key-f-text: #ffffff;
     --key-shift: #f0dcc4;
     --key-alpha: #f1d8d8;
     --key-del: #d9e2ec;
     --key-exe: #9a0606;
-    --key-exe-text: #ffffff;
     --label-shift: #6e3600;
     --label-alpha: #800505;
     --label-f: #ffd9a8;
@@ -34,6 +33,14 @@
     --syntax-constant: #8b008b;
     --syntax-variable: #004d4d;
     --syntax-operator: #4b3a9e;
+}
+
+/* A squircle hugs the corner, so it needs a bigger radius to look as round */
+@supports (corner-shape: squircle) {
+    :root {
+        --radius: 12px;
+        --corner: squircle;
+    }
 }
 
 /*
@@ -59,28 +66,128 @@ body {
     line-height: 1.5;
 }
 
+h1,
+h2 {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.25;
+}
+
+/* Links and buttons are plain until they're pointed at, and all the same height */
+a,
+button,
+#load label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    box-sizing: border-box;
+    height: 1.75rem;
+    padding: 0.125rem 0.5rem;
+    border: 0;
+    border-radius: var(--radius);
+    corner-shape: var(--corner);
+    color: var(--text);
+    background: none;
+    font: 400 0.875rem sans-serif;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+a:hover,
+button:hover,
+#load label:hover {
+    background: var(--track);
+}
+
+button[hidden] {
+    display: none;
+}
+
+button.primary {
+    color: var(--primary-text);
+    background: var(--primary);
+}
+
+button.primary:hover {
+    background: var(--primary-hover);
+}
+
+:is(a, button, label) > svg {
+    flex: none;
+    width: 1.125rem;
+    height: 1.125rem;
+}
+
+/*
+ * As the web app template draws its drop-down lists. Safari on an iPhone
+ * zooms in on a field whose text is smaller than 1rem.
+ */
+select {
+    box-sizing: border-box;
+    height: 1.75rem;
+    padding: 0.0625rem 0.5rem;
+    border: 1px solid var(--field-border);
+    border-radius: var(--field-radius);
+    color: var(--text);
+    background: var(--background);
+    font: 400 1rem sans-serif;
+}
+
+a:focus-visible,
+button:focus-visible,
+#screen:focus-visible,
+#load:has(#file:focus-visible) label {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+}
+
+select:focus {
+    outline: 2px solid var(--text);
+    outline-offset: -2px;
+}
+
+/* The first link, off the screen until the keyboard reaches it */
+.skip {
+    position: absolute;
+    inset-block-start: 0.5rem;
+    inset-inline-start: 0.5rem;
+    z-index: 1;
+    background: var(--track);
+}
+
+.skip:not(:focus) {
+    transform: translateY(-200%);
+}
+
 body > header {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem 1rem;
-    padding-block: max(0.5rem, env(safe-area-inset-top)) 0.5rem;
-    padding-inline: max(0.75rem, env(safe-area-inset-left)) max(0.75rem, env(safe-area-inset-right));
-    background: var(--bar);
+    justify-content: center;
+    grid-column: 1 / -1;
+    gap: 0.25rem 0.75rem;
+    padding-block: max(0.5rem, env(safe-area-inset-top)) 0.25rem;
+    padding-inline: max(0.5rem, env(safe-area-inset-left)) max(0.5rem, env(safe-area-inset-right));
 }
 
 h1 {
-    flex: 1 1 16rem;
-    margin: 0;
-    font-size: 1rem;
-    line-height: 1.3;
+    flex-basis: 100%;
+    text-align: center;
 }
 
-#toolbar {
+/* The title drops its last word on a small screen, to fit on one line */
+h1 .long {
+    display: none;
+}
+
+#toolbar,
+#links ul {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.375rem;
+    justify-content: center;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -89,153 +196,56 @@ h1 {
 #toolbar li {
     display: flex;
     align-items: center;
-    gap: 0.25rem;
-}
-
-/* Text buttons are all the same height, in normal weight */
-button,
-select {
-    box-sizing: border-box;
-    height: 1.75rem;
-    font: 400 0.875rem sans-serif;
-}
-
-#toolbar button,
-dialog form button {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
-    padding-block: 0;
-    padding-inline: 0.5rem;
-    border: 0;
-    border-radius: 4px;
-    color: var(--tool-text);
-    background: var(--tool);
-    cursor: pointer;
-}
-
-#toolbar button:hover,
-dialog form button:hover {
-    background: var(--tool-hover);
-}
-
-#toolbar #run {
-    color: var(--tool-main-text);
-    background: var(--tool-main);
-}
-
-#toolbar #run:hover {
-    background: var(--tool-main-hover);
-}
-
-#speed {
-    padding-block: 0;
-    padding-inline: 0.5rem;
-    border: 0;
-    border-radius: 4px;
-    color: var(--tool-text);
-    background: var(--tool);
-    cursor: pointer;
-}
-
-#speed:hover {
-    background: var(--tool-hover);
-}
-
-label {
-    font-size: 0.875rem;
+    gap: 0.125rem;
 }
 
 #toolbar label {
     display: flex;
     align-items: center;
-    gap: 0.25rem;
-}
-
-#toolbar svg,
-#links svg,
-dialog form svg {
-    flex: none;
-    width: 1rem;
-    height: 1rem;
-}
-
-#links ul {
-    display: flex;
-    flex-wrap: wrap;
     gap: 0.375rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-/* The links' text is black or white, as GitHub's logo guidelines ask of its logo */
-#links a {
-    display: flex;
-    align-items: center;
-    box-sizing: border-box;
-    gap: 0.375rem;
-    height: 1.75rem;
-    padding-block: 0;
-    padding-inline: 0.5rem;
-    border-radius: 4px;
-    color: var(--tool-text);
-    background: var(--tool);
     font-size: 0.875rem;
-    text-decoration: none;
 }
 
-#links a:hover {
-    background: var(--tool-hover);
+/* A phone has no keyboard to explain, and the toolbar fits on one row without the speed's icon */
+#toolbar label svg,
+#toolbar li:has(#show-keyboard) {
+    display: none;
 }
 
 #programs {
+    display: flex;
     flex-basis: 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem 0.5rem;
     min-width: 0;
 }
 
+/* The games are a choice of one of a few, set in a track */
 #games {
     display: flex;
-    justify-content: safe center;
-    gap: 0.5rem;
-    margin: 0;
-    padding: 0;
-    overflow-x: auto;
-    list-style: none;
-}
-
-#games button,
-#load label {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
     justify-content: center;
-    gap: 0.25rem;
-    box-sizing: border-box;
-    min-width: 8.5rem;
-    height: 100%;
-    padding: 0.375rem;
-    border: 0;
-    border-radius: 4px;
-    color: var(--tool-text);
-    background: var(--tool);
-    font: 600 0.875rem sans-serif;
-    line-height: 1.2;
-    text-align: center;
-    cursor: pointer;
+    margin: 0;
+    padding: 0.125rem;
+    border-radius: var(--radius);
+    corner-shape: var(--corner);
+    background: var(--track);
 }
 
-#games button:hover,
-#load label:hover {
-    background: var(--tool-hover);
+#games button:hover {
+    background: var(--hover);
 }
 
-/* The program running shows the hover background, as the page being viewed does */
 #games button[aria-pressed="true"] {
-    background: var(--tool-hover);
+    background: var(--chosen);
+    -webkit-text-stroke: 0.03em currentColor;
 }
 
 #games img {
+    display: none;
     width: 8rem;
     height: 4rem;
     border-radius: 4px;
@@ -244,39 +254,16 @@ dialog form svg {
 
 #load {
     position: relative;
+    margin: 0;
 }
 
-#load svg {
-    width: 2rem;
-    height: 2rem;
-}
-
-#load small {
-    font-weight: 400;
-}
-
-/* The file input sits under its label, which looks like the other programs */
+/* The file input sits under its label, which looks like a button */
 #file {
     position: absolute;
     inset: 0;
+    width: 100%;
     opacity: 0;
     pointer-events: none;
-}
-
-a:focus-visible,
-select:focus-visible,
-#load:has(#file:focus-visible) label {
-    outline: 2px solid currentColor;
-    outline-offset: 2px;
-}
-
-/*
- * Buttons don't show the focus, nor does the screen, which takes it so that
- * the keyboard reaches the calculator.
- */
-button:focus,
-#screen:focus {
-    outline: none;
 }
 
 main {
@@ -288,29 +275,7 @@ main {
     container-type: size;
 }
 
-/*
- * On a large screen, a dialog sits at the right of the calculator, which
- * moves left to make room, and keeps playing.
- */
-body:has(dialog[open]:not(:modal)) {
-    grid-template-columns: minmax(0, 1fr) min(40rem, 50%);
-}
-
-body > header {
-    grid-column: 1 / -1;
-}
-
-dialog[open]:not(:modal) {
-    position: static;
-    grid-row: 2;
-    grid-column: 2;
-    width: auto;
-    height: auto;
-    min-height: 0;
-    border-inline-start: 1px solid var(--tool);
-}
-
-/* Full-page dialogs, for the code and the keyboard, on a small screen */
+/* Full-page dialogs, for the code and the keyboard */
 dialog {
     box-sizing: border-box;
     width: 100%;
@@ -336,18 +301,11 @@ dialog header {
     gap: 0.25rem 1rem;
     padding-block: max(0.5rem, env(safe-area-inset-top)) 0.5rem;
     padding-inline: max(0.75rem, env(safe-area-inset-left)) max(0.75rem, env(safe-area-inset-right));
-    background: var(--bar);
-}
-
-dialog h2 {
-    margin: 0;
-    font-size: 1.125rem;
 }
 
 dialog header p {
     flex: 1 1 12rem;
     margin: 0;
-    color: var(--muted);
     font-size: 0.875rem;
 }
 
@@ -355,14 +313,10 @@ dialog form {
     margin-inline-start: auto;
 }
 
-dialog pre,
-dialog table {
+dialog pre {
     margin: 0;
     padding-block: 0.75rem max(0.75rem, env(safe-area-inset-bottom));
     padding-inline: max(0.75rem, env(safe-area-inset-left)) max(0.75rem, env(safe-area-inset-right));
-}
-
-dialog pre {
     overflow: auto;
     background: var(--code-background);
     font-size: 0.875rem;
@@ -375,21 +329,31 @@ dialog pre {
 table {
     align-self: start;
     justify-self: start;
-    border-collapse: collapse;
+    margin-block: 0 max(0.75rem, env(safe-area-inset-bottom));
+    margin-inline: max(0.75rem, env(safe-area-inset-left)) max(0.75rem, env(safe-area-inset-right));
+    border-spacing: 0;
+    border-radius: var(--radius);
+    corner-shape: var(--corner);
+    overflow: hidden;
+    background: var(--panel);
     font-size: 0.875rem;
 }
 
 th,
 td {
-    padding: 0.25rem 1rem 0.25rem 0;
-    text-align: left;
+    padding: 0.25rem 0.75rem;
+    text-align: start;
     vertical-align: top;
+}
+
+tbody tr:nth-child(odd) {
+    background: var(--track);
 }
 
 kbd {
     padding: 0 0.25rem;
     border-radius: 4px;
-    background: var(--code-background);
+    background: var(--background);
     font-size: 0.875em;
 }
 
@@ -425,72 +389,72 @@ kbd {
     color: var(--syntax-operator);
 }
 
-/* On a small screen, the programs show their names only, to leave room for the calculator */
-@media screen and (max-width: 40rem), screen and (max-height: 44rem) {
-    #games img,
-    #load svg,
-    #load small,
-    #toolbar li:has(#show-keyboard) {
-        display: none;
-    }
-
-    #games {
-        flex-wrap: wrap;
-        gap: 0.375rem;
-    }
-
-    /* Without their pictures, the programs are text buttons */
-    #games button,
-    #load label {
-        min-width: 0;
-        height: 1.75rem;
-        padding-block: 0;
-        padding-inline: 0.5rem;
-        font-weight: 400;
-        white-space: nowrap;
-    }
-
+/* A large screen has room for the whole title, the games' pictures, and a dialog beside the calculator */
+@media screen and (width >= 48rem) and (height >= 44rem) {
     h1 {
-        font-size: 0.875rem;
-        text-align: center;
+        flex: 1 1 100%;
+        font-size: 2rem;
+        text-align: start;
     }
 
-    /* The title drops its last word, to fit on one line */
     h1 .long {
-        display: none;
+        display: inline;
+    }
+
+    h2 {
+        font-size: 1.5rem;
     }
 
     body > header {
-        gap: 0.375rem 0.75rem;
+        justify-content: space-between;
+        gap: 0.5rem 1rem;
+        padding-inline: max(0.75rem, env(safe-area-inset-left)) max(0.75rem, env(safe-area-inset-right));
     }
 
-    #toolbar button,
-    #links a,
-    dialog form button {
-        justify-content: center;
-        min-width: 1.75rem;
+    #toolbar,
+    #toolbar li,
+    #links ul {
+        gap: 0.25rem;
     }
 
-    /* The links sit at the right of the toolbar's row */
-    #links {
-        margin-inline-start: auto;
+    #toolbar label svg,
+    #toolbar li:has(#show-keyboard) {
+        display: block;
     }
 
-    /* The buttons and links show their icons only; their names stay for screen readers */
-    #toolbar .label,
-    #links .label,
-    dialog form .label {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-        white-space: nowrap;
+    #games {
+        flex: 0 1 auto;
+    }
+
+    #games button {
+        flex-direction: column;
+        gap: 0.25rem;
+        height: auto;
+        padding: 0.375rem;
+        font-weight: 600;
+    }
+
+    #games img {
+        display: block;
+    }
+
+    /* The calculator moves left to make room for a dialog, and keeps playing */
+    body:has(dialog[open]:not(:modal)) {
+        grid-template-columns: minmax(0, 1fr) min(40rem, 50%);
+    }
+
+    dialog[open]:not(:modal) {
+        position: static;
+        grid-row: 2;
+        grid-column: 2;
+        width: auto;
+        height: auto;
+        min-height: 0;
     }
 }
 
 /* On a short, wide screen, such as a phone on its side, the header becomes a side panel */
-@media screen and (orientation: landscape) and (max-height: 32rem) {
+@media screen and (orientation: landscape) and (height < 32rem) {
     body {
         grid-template-rows: minmax(0, 1fr);
         grid-template-columns: minmax(11rem, 16rem) minmax(0, 1fr);
@@ -500,41 +464,35 @@ kbd {
         flex-direction: column;
         flex-wrap: nowrap;
         align-items: stretch;
+        justify-content: start;
         grid-row: 1;
         grid-column: 1;
         overflow-y: auto;
     }
 
-    h1 {
-        flex: none;
-    }
-
+    h1,
     #programs {
         flex-basis: auto;
     }
-
 }
 
 @media screen and (prefers-color-scheme: dark) {
     :root {
-        --text: #e8e8e8;
-        --muted: #b8b8b8;
-        --background: #161616;
-        --bar: #202020;
-        --tool: #3a3a3a;
-        --tool-hover: #4a4a4a;
-        --tool-text: #ffffff;
-        --tool-main: #ffffff;
-        --tool-main-hover: #d4d4d4;
-        --tool-main-text: #000000;
+        --background: #1c1c1c;
+        --text: #f2f2f2;
+        --panel: #2a2a2a;
+        --track: #383838;
+        --chosen: #525252;
+        --hover: #464646;
+        --primary: #f2f2f2;
+        --primary-text: #1c1c1c;
+        --primary-hover: #d4d4d4;
+        --danger: #ffa3a3;
+        --field-border: #8a8a8a;
         --code-background: #222222;
         --mark: #5a2424;
         --screen-paper: #a9b39a;
         --bezel: #0e0e0e;
-        --keypad: #262626;
-        --key: #3a3a3a;
-        --key-hover: #474747;
-        --key-text: #f0f0f0;
         --key-f: #5a5a5a;
         --key-shift: #5a3e1e;
         --key-alpha: #5a2424;
@@ -550,6 +508,18 @@ kbd {
     }
 }
 
+/* Windows' contrast themes take fills away, so what's filled gets a line */
+@media (forced-colors: active) {
+    button.primary,
+    #games,
+    #games button[aria-pressed="true"],
+    #keypad button,
+    #error,
+    table {
+        border: 1px solid;
+    }
+}
+
 @media print {
     body {
         display: block;
@@ -557,10 +527,22 @@ kbd {
         overflow: visible;
     }
 
+    .skip,
     #toolbar,
     #links,
     #programs,
-    #keypad {
+    #keypad,
+    dialog form {
         display: none;
+    }
+
+    table,
+    tbody tr:nth-child(odd),
+    kbd {
+        background: none;
+    }
+
+    td {
+        border-block-start: 1px solid var(--field-border);
     }
 }

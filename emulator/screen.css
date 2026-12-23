@@ -35,8 +35,8 @@
     margin: 0;
     padding-block: 0.25rem;
     padding-inline: 0.5rem;
-    color: #ffffff;
-    background: #9a0606;
+    color: var(--danger);
+    background: var(--panel);
     font-size: 0.8125rem;
     font-weight: 600;
     line-height: 1.3;
@@ -45,16 +45,4 @@
 
 #error[hidden] {
     display: none;
-}
-
-#error button {
-    min-height: 1.75rem;
-    padding-block: 0;
-    padding-inline: 0.5rem;
-    border: 0;
-    border-radius: 4px;
-    color: #9a0606;
-    background: #ffffff;
-    font-size: 0.8125rem;
-    cursor: pointer;
 }

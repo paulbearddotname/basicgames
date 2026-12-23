@@ -217,7 +217,8 @@ const Keypad = (() => {
 
     /**
      * Presses calculator keys from the computer's keyboard, except while
-     * the user types into a form field, or a dialog fills the page.
+     * the user types into a form field, or a dialog fills the page, or Enter
+     * or Space is pressing the button or link that has the focus.
      * @param {KeyState} state
      * @param {(code: number) => void} onPress
      * @param {HTMLElement} list The keypad, to show keys as pressed
@@ -227,6 +228,10 @@ const Keypad = (() => {
         const typing = (target) => target instanceof HTMLInputElement
             || target instanceof HTMLSelectElement
             || target instanceof HTMLTextAreaElement;
+
+        /** @param {KeyboardEvent} event */
+        const pressing = (event) => (event.key === "Enter" || event.key === " ")
+            && (event.target instanceof HTMLButtonElement || event.target instanceof HTMLAnchorElement);
 
         /** @param {number} code @param {boolean} down */
         const show = (code, down) => {
@@ -238,7 +243,7 @@ const Keypad = (() => {
 
         window.addEventListener("keydown", (event) => {
             const pressed = code(event);
-            if (pressed === undefined || typing(event.target) || event.metaKey || event.ctrlKey
+            if (pressed === undefined || typing(event.target) || pressing(event) || event.metaKey || event.ctrlKey
                 || document.querySelector("dialog:modal")) {
                 return;
             }
