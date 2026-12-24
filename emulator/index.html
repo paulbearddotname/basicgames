@@ -57,6 +57,10 @@
 
     <script src="js/games.js" defer></script>
 
+    <script src="js/solver.js" defer></script>
+
+    <script src="js/bots.js" defer></script>
+
     <script src="js/main.js" defer></script>
 </head>
 <body>
@@ -70,6 +74,8 @@
 
             <li><button id="stop" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="1"/></g></svg>Stop</button></li>
 
+            <li><button id="bot" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 8V4M9 13v2M15 13v2M1 13v2M23 13v2"/></g></svg>Bot</button></li>
+
             <li>
                 <label for="speed"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 18a9 9 0 1 1 15.6 0M12 14l4-5"/></g></svg>Speed</label>
                 <select id="speed">
@@ -81,9 +87,9 @@
                 </select>
             </li>
 
-            <li><button id="show-code" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></g></svg>Code</button></li>
+            <li><button id="show-code" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></g></svg>Code</button></li>
 
-            <li><button id="show-keyboard" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></g></svg>Keyboard</button></li>
+            <li><button id="show-keyboard" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></g></svg>Keyboard</button></li>
         </menu>
 
         <nav id="links" aria-label="Elsewhere">

@@ -20,6 +20,8 @@ const SCRIPTS = [
     "screen.js",
     "keypad.js",
     "games.js",
+    "solver.js",
+    "bots.js",
 ];
 
 /**
@@ -33,7 +35,7 @@ export const load = () => {
         vm.runInContext(readFileSync(url, "utf8"), context, { filename: fileURLToPath(url) });
     }
     return vm.runInContext(
-        "({ CalcError, Tokens, CatLoader, Listing, Parser, Interpreter, Font, Display, Keypad, Games })",
+        "({ CalcError, Tokens, CatLoader, Listing, Parser, Interpreter, Font, Display, Keypad, Games, Solver, Bots })",
         context,
     );
 };

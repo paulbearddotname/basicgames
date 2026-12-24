@@ -105,6 +105,22 @@ button[hidden] {
     display: none;
 }
 
+button:disabled {
+    background: none;
+    opacity: 0.5;
+    cursor: default;
+}
+
+/* Bot, Code and Keyboard stay filled while they're on */
+#toolbar button[aria-pressed="true"] {
+    background: var(--track);
+    -webkit-text-stroke: 0.03em currentColor;
+}
+
+#toolbar button[aria-pressed="true"]:hover {
+    background: var(--hover);
+}
+
 button.primary {
     color: var(--primary-text);
     background: var(--primary);
@@ -206,8 +222,8 @@ h1 .long {
     font-size: 0.875rem;
 }
 
-/* A phone has no keyboard to explain, and the toolbar fits on one row without the speed's icon */
-#toolbar label svg,
+/* A phone has no keyboard to explain, and the toolbar fits on one row without its icons */
+#toolbar svg,
 #toolbar li:has(#show-keyboard) {
     display: none;
 }
@@ -417,7 +433,7 @@ kbd {
         gap: 0.25rem;
     }
 
-    #toolbar label svg,
+    #toolbar svg,
     #toolbar li:has(#show-keyboard) {
         display: block;
     }
@@ -511,6 +527,7 @@ kbd {
 /* Windows' contrast themes take fills away, so what's filled gets a line */
 @media (forced-colors: active) {
     button.primary,
+    #toolbar button[aria-pressed="true"],
     #games,
     #games button[aria-pressed="true"],
     #keypad button,

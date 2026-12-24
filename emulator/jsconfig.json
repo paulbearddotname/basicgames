@@ -21,6 +21,8 @@
         "js/screen.js",
         "js/keypad.js",
         "js/games.js",
+        "js/solver.js",
+        "js/bots.js",
         "js/main.js"
     ]
 }

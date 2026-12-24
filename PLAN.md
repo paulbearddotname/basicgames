@@ -55,6 +55,8 @@ Put the emulator in its own folder, so that the games stay in the root:
 | `emulator/js/listing.js` | Turns tokens back into readable, highlighted code, for the code dialog |
 | `emulator/js/parser.js` | Compiles tokens into a flat list of instructions |
 | `emulator/js/interpreter.js` | Runs the instructions |
+| `emulator/js/solver.js` | Works out where the mines can be, for the Minesweeper bots |
+| `emulator/js/bots.js` | The bots that play the games |
 | `emulator/js/screen.js` | The text and graphics screens, drawn on a `<canvas>` |
 | `emulator/js/font.js` | The pixel fonts |
 | `emulator/js/keypad.js` | The on-screen keypad, the keyboard map and the key codes |
@@ -270,7 +272,7 @@ The page is laid out as an emulator program, not a document: it fills the window
 
 - A `<header>` with:
   - the title, "Program emulator for Casio fx-9750G PLUS calculators", which is also the page's `<title>`;
-  - a toolbar with Run, Stop, the speed, and buttons that open the Code and Keyboard dialogs;
+  - a toolbar with Run, Stop, Bot, the speed, and buttons that open and close the Code and Keyboard dialogs, and stay filled while theirs is open;
   - the programs: a track that holds a tile for each game in this repository, as a choice of one of a few, and beside it a button that loads another program from a `.cat` file. A `.cat` file can also be dropped anywhere on the page.
 - A `<main>` with the calculator, sized to fit the space left: the screen, with the keypad straight below it.
 - No status bar. When a program ends, the screen shows Done, as on the calculator. When a program stops on an error, or a file can't be loaded, a banner over the bottom of the screen says why, with a button that shows the error's line in the code. The banner goes when a program runs or loads.
@@ -318,6 +320,18 @@ const Games = Object.freeze([
 - The screenshots load as `<img src="../mines7.gif">`, which works from a file.
 - A button loads the game's embedded file and runs it, as if it had been picked with the file input.
 - Mark the button of the game that is loaded with `aria-pressed="true"`.
+
+### Bot
+
+The toolbar's Bot button lets a bot play the game, to win. It is off when the page opens, and can be turned on or off at any time.
+
+- A bot answers the program's `Getkey`s in place of the user, so it keeps in step with the game at any speed. At a `?`, `main.js` has it type a number, a key at a time.
+- It works out which part of the program is asking from the line the `Getkey` is on, so it can start from any screen: the title, the instructions, the middle of a game, or the end. It lets go of each key before the next, and waits a while on the screens people read.
+- It plays fairly. It presses only keys a player would, no cheat keys, and uses only the variables and matrices that the screen shows the player: never `Mat P`, which holds the mines. A test checks this.
+- While it plays, the user's keys do nothing, apart from AC/ON, and the keys it presses show as pressed on the keypad. When a program finishes, it plays again.
+- The button keeps its setting when another game is picked. It is disabled, and off, for a program with no bot, or a different version of a game.
+- Minesweeper: `solver.js` counts the ways the mines can be placed. The bot clears what must be clear and marks what must be a mine, or else clears the square least likely to be a mine. When few ways are left it marks each in turn, because a wrong mark does no harm. It asks for about one mine to ten squares. In Mines 10, the program only hides mines in the first 21 of its 31 columns, and the bot knows it.
+- Snake: the bot follows a loop through 146 of the 147 squares, and cuts across it to food until it fills half the loop. After the user's turn, when the snake may lie across the loop, it keeps to the open until it doesn't.
 
 ### Code dialog
 

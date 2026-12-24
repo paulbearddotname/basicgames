@@ -17,6 +17,15 @@
     /** The most time one frame catches up on, in seconds. */
     const MAX_FRAME = 0.1;
 
+    /** The time between the keys the bot types a number with, at the Calculator speed, in seconds. */
+    const BOT_TYPING = 0.4;
+
+    /** The time the bot leaves a finished program's screen up before it plays again, in seconds. */
+    const BOT_REST = 3;
+
+    /** The time a key the bot presses shows as pressed, in seconds. */
+    const BOT_PRESS = 0.12;
+
     /**
      * Finds an element by id, or fails.
      * @template {HTMLElement} T
@@ -38,6 +47,7 @@
     const fileInput = element("file", HTMLInputElement);
     const runButton = element("run", HTMLButtonElement);
     const stopButton = element("stop", HTMLButtonElement);
+    const botButton = element("bot", HTMLButtonElement);
     const speedSelect = element("speed", HTMLSelectElement);
     const errorBar = element("error", HTMLParagraphElement);
     const errorMessage = element("error-message", HTMLSpanElement);
@@ -67,6 +77,15 @@
     let spans = [];
     /** @type {Interpreter | null} */
     let interpreter = null;
+    /** Whether the bot plays, rather than the user. */
+    let botOn = false;
+    /** The bot playing, or null while it's off. @type {ReturnType<typeof Bots.forProgram>} */
+    let bot = null;
+    /** Seconds since the bot last pressed a key at a ?, or since the program finished. */
+    let botWaited = 0;
+    /** The key that shows as pressed by the bot, or 0, and the seconds left to show it. */
+    let botKey = 0;
+    let botKeyLeft = 0;
     /** @type {Interpreter["status"] | null} */
     let shownStatus = null;
     let lastFrame = 0;
@@ -180,6 +199,12 @@
      */
     const largeScreen = matchMedia("screen and (width >= 48rem) and (height >= 44rem)");
 
+    /** Shows on the toolbar which dialog is open. */
+    const showOpenDialog = () => {
+        showCodeButton.setAttribute("aria-pressed", String(codeDialog.open));
+        showKeyboardButton.setAttribute("aria-pressed", String(keyboardDialog.open));
+    };
+
     /**
      * Opens a dialog, in place of the other one, as the layout has it.
      * @param {HTMLDialogElement} dialog
@@ -200,6 +225,7 @@
         } else {
             dialog.showModal();
         }
+        showOpenDialog();
     };
 
     /** Opens the code, at the highlighted line if there is one. */
@@ -213,16 +239,85 @@
         }
     };
 
+    /** What Getkey reads: the bot while it plays, or else the user's keys. @type {KeySource} */
+    const player = {
+        getkey: () => (bot && interpreter ? bot.getkey(interpreter.line, memory) : keys.getkey()),
+    };
+
+    /**
+     * Shows a key as pressed by the bot, in place of the one before.
+     * @param {number} code Or 0 for none
+     */
+    const showBotKey = (code) => {
+        /** @param {number} key @param {boolean} down */
+        const show = (key, down) => {
+            keypad.querySelector(`[data-key="${key}"]`)?.classList.toggle("pressed", down);
+        };
+        show(botKey, false);
+        show(code, true);
+        botKey = code;
+        botKeyLeft = BOT_PRESS;
+    };
+
+    /** Puts a new bot in charge of the program if the bot is on, or else the user. */
+    const resetBot = () => {
+        bot = botOn && program ? Bots.forProgram(program) : null;
+        botWaited = 0;
+        showBotKey(0);
+        // So that no key pressed before the change is read after it
+        keys.releaseAll();
+    };
+
+    /**
+     * Turns the bot on or off. The game carries on from where it is.
+     * @param {boolean} on
+     */
+    const setBot = (on) => {
+        botOn = on;
+        botButton.setAttribute("aria-pressed", String(on));
+        resetBot();
+        if (on && interpreter && ["done", "stopped", "error"].includes(interpreter.status)) {
+            run();
+        }
+    };
+
+    /**
+     * Does what the bot does between Getkeys: types a number at a ?, plays
+     * again when the program finishes, and shows the keys it presses.
+     * @param {number} seconds Since the last frame
+     */
+    const runBot = (seconds) => {
+        if (!bot || !interpreter) {
+            return;
+        }
+        const { status } = interpreter;
+        botWaited = status === "running" ? 0 : botWaited + seconds;
+        if (status === "input" && botWaited * Number(speedSelect.value) >= BOT_TYPING) {
+            interpreter.press(bot.answer());
+            botWaited = 0;
+        } else if (status === "done" && botWaited >= BOT_REST) {
+            run();
+            return;
+        }
+        botKeyLeft -= seconds;
+        if (bot.pressed) {
+            showBotKey(bot.pressed);
+            bot.pressed = 0;
+        } else if (botKey && botKeyLeft <= 0) {
+            showBotKey(0);
+        }
+    };
+
     /** Starts the loaded program from the top. */
     const run = () => {
         if (!program) {
             return;
         }
-        keys.releaseAll();
+        resetBot();
         screen.reset();
         showError("");
         markLine(0);
-        interpreter = new Interpreter(code, memory, screen, keys);
+        interpreter = new Interpreter(code, memory, screen, player);
         shownStatus = null;
         canvas.focus({ preventScroll: true });
     };
@@ -244,6 +339,11 @@
             return false;
         }
         code = Parser.compile(program);
+        botButton.disabled = Bots.forProgram(program) === null;
+        botButton.title = botButton.disabled ? "There's no bot for this program" : "Let the bot play";
+        if (botButton.disabled) {
+            setBot(false);
+        }
         spans = Listing.spans(program);
         showCode();
         codeInfo.textContent = `${program.name} · ${file} · ${program.capacity} bytes`;
@@ -277,7 +377,9 @@
         if (code === Keypad.AC) {
             interpreter.stop();
         } else if (interpreter.status === "input" || interpreter.status === "pause") {
-            interpreter.press(code);
+            if (!bot) {
+                interpreter.press(code);
+            }
         } else if (code === Keypad.EXE && interpreter.status !== "running") {
             run();
         }
@@ -325,6 +427,7 @@
         if (interpreter?.status === "running") {
             interpreter.step(Math.max(1, Math.round(BASE_SPEED * Number(speedSelect.value) * seconds)));
         }
+        runBot(seconds);
         showStatus();
         markLine(runningLine());
         if (screen.dirty) {
@@ -403,12 +506,36 @@
         // Enter is EXE again, rather than pressing Stop
         canvas.focus({ preventScroll: true });
     });
+    botButton.addEventListener("click", () => {
+        setBot(!botOn);
+        // Enter is EXE again, rather than pressing Bot
+        canvas.focus({ preventScroll: true });
+    });
     speedSelect.addEventListener("change", () => canvas.focus({ preventScroll: true }));
-    showCodeButton.addEventListener("click", openCode);
+    showCodeButton.addEventListener("click", () => {
+        if (codeDialog.open) {
+            codeDialog.close();
+            // The close event can come late
+            showOpenDialog();
+        } else {
+            openCode();
+        }
+    });
     errorLineButton.addEventListener("click", openCode);
-    showKeyboardButton.addEventListener("click", () => openDialog(keyboardDialog));
+    showKeyboardButton.addEventListener("click", () => {
+        if (keyboardDialog.open) {
+            keyboardDialog.close();
+            // The close event can come late
+            showOpenDialog();
+        } else {
+            openDialog(keyboardDialog);
+        }
+    });
     for (const dialog of [codeDialog, keyboardDialog]) {
-        dialog.addEventListener("close", () => canvas.focus({ preventScroll: true }));
+        dialog.addEventListener("close", () => {
+            showOpenDialog();
+            canvas.focus({ preventScroll: true });
+        });
     }
     // An open dialog opens again in the new layout's way when the window changes size
     largeScreen.addEventListener("change", () => {

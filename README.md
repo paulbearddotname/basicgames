@@ -23,6 +23,7 @@ The game then appears in the calculator's program list, under the name shown bel
 The `emulator` folder holds an emulator that plays the games in a browser, with an on-screen keypad and keyboard support.
 Open `emulator/index.html` in a browser: it runs as a file, with no web server and nothing to install.
 Pick a game, or load any `.cat` file, and the Code button shows the program the emulator read.
+The Bot button lets a bot play the game, to win. It's off to start with, and can be turned on or off at any time, so that you can hand over a game or take it back.
 To link to a game, add its file name after a `#`, such as `emulator/index.html#mines7`.
 
 After adding or changing a game's `.cat` file, run `emulator/make-games` to update the copy the emulator's buttons load. It needs `jq`.
@@ -46,7 +47,8 @@ Each game comes in three files:
 
 - The emulator runs the parts of Casio BASIC the games use, not the whole language.
 - Its fonts are traced from the games' screenshots, so the screens match them pixel for pixel. Characters the screenshots don't show are the emulator's own drawings, and may not match the calculator.
-- Its speed matches the screenshots' title animations, which show each frame for 0.2 seconds.
+- The bot plays only the games in this repository, not other programs. It can lose at Minesweeper, which sometimes needs a guess.
+- The emulator's speed matches the screenshots' title animations, which show each frame for 0.2 seconds.
 
 ## Test
 
